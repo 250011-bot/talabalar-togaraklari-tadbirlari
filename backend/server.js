@@ -5,7 +5,7 @@ const cors = require("cors");
 const app = express();
 app.use(cors());
 app.use(express.json());
-
+app.use("/api/clubs", require("./routes/clubs"));
 app.get("/", (req, res) => {
   res.json({ message: "Talabalar to'garaklari API ishlayapti" });
 });
