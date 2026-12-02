@@ -1,10 +1,9 @@
-const router = require("express").Router();
-const c = require("../controllers/clubController");
+const express = require("express");
+const router = express.Router();
+const { getClubs, createClub, deleteClub } = require("../controllers/clubController");
 
-router.get("/", c.getAll);
-router.get("/:id", c.getOne);
-router.post("/", c.create);
-router.put("/:id", c.update);
-router.delete("/:id", c.remove);
+router.get("/", getClubs);
+router.post("/", createClub);
+router.delete("/:id", deleteClub);
 
 module.exports = router;

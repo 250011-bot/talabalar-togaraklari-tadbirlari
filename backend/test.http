@@ -1,0 +1,48 @@
+@baseUrl = http://localhost:5000
+
+### 1. Server ishlayaptimi?
+GET {{baseUrl}}/
+
+### 2. To'garak yaratish
+# @name createClub
+POST {{baseUrl}}/api/clubs
+Content-Type: application/json
+
+{
+  "name": "Dasturlash to'garagi",
+  "description": "Dasturlashni o'rganuvchi talabalar uchun",
+  "category": "IT"
+}
+
+### 3. Barcha to'garaklar
+GET {{baseUrl}}/api/clubs
+
+### 4. Tadbir yaratish (avval 2-so'rovni yuboring!)
+# @name createEvent
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "title": "Hackathon",
+  "description": "24 soatlik dasturlash musobaqasi",
+  "date": "2026-12-20",
+  "location": "A-blok",
+  "club": "{{createClub.response.body._id}}"
+}
+
+### 5. Barcha tadbirlar
+GET {{baseUrl}}/api/events
+
+### 6. Bitta tadbir
+GET {{baseUrl}}/api/events/{{createEvent.response.body._id}}
+
+### 7. Tadbirni tahrirlash
+PUT {{baseUrl}}/api/events/{{createEvent.response.body._id}}
+Content-Type: application/json
+
+{
+  "location": "B-blok"
+}
+
+### 8. Tadbirni o'chirish
+DELETE {{baseUrl}}/api/events/{{createEvent.response.body._id}}

@@ -1,31 +1,73 @@
-let clubs = [
-  { id: 1, name: "Dasturlash to'garagi", description: "Web va mobil dasturlash" },
-];
+const Club = require("../models/Club");
 
-exports.getAll = (req, res) => res.json(clubs);
-
-exports.getOne = (req, res) => {
-  const club = clubs.find((c) => c.id === Number(req.params.id));
-  if (!club) return res.status(404).json({ message: "To'garak topilmadi" });
-  res.json(club);
+exports.getClubs = async (req, res) => {
+  try {
+    const clubs = await Club.find();
+    res.json(clubs);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 };
 
-exports.create = (req, res) => {
-  const { name, description } = req.body;
-  if (!name) return res.status(400).json({ message: "Nom kiritilmagan" });
-  const club = { id: Date.now(), name, description };
-  clubs.push(club);
-  res.status(201).json(club);
+exports.createClub = async (req, res) => {
+  try {
+    const club = await Club.create(req.body);
+    res.status(201).json(club);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
 };
 
-exports.update = (req, res) => {
-  const club = clubs.find((c) => c.id === Number(req.params.id));
-  if (!club) return res.status(404).json({ message: "To'garak topilmadi" });
-  Object.assign(club, req.body);
-  res.json(club);
+exports.deleteClub = async (req, res) => {
+  try {
+    await Club.findByIdAndDelete(req.params.id);
+    res.json({ message: "To'garak o'chirildi" });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+exports.getClubById = async (req, res) => {
+  try {
+    const club = await Club.findById(req.params.id);
+    if (!club) return res.status(404).json({ message: "To'garak topilmadi" });
+    res.json(club);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 };
 
-exports.remove = (req, res) => {
-  clubs = clubs.filter((c) => c.id !== Number(req.params.id));
-  res.json({ message: "O'chirildi" });
+exports.updateClub = async (req, res) => {
+  try {
+    const club = await Club.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!club) return res.status(404).json({ message: "To'garak topilmadi" });
+    res.json(club);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
 };
+exports.getClubById = async (req, res) => {
+  try {
+    const club = await Club.findById(req.params.id);
+    if (!club) return res.status(404).json({ message: "To'garak topilmadi" });
+    res.json(club);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.updateClub = async (req, res) => {
+  try {
+    const club = await Club.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!club) return res.status(404).json({ message: "To'garak topilmadi" });
+    res.json(club);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+};
+
