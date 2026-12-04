@@ -7,6 +7,7 @@ app.use(cors());
 app.use(express.json());
 app.use("/api/clubs", require("./routes/clubs"));
 app.use("/api/events", require("./routes/events"));
+app.use("/api/auth", require("./routes/auth"));      
 app.get("/", (req, res) => {
   res.json({ message: "Talabalar to'garaklari API ishlayapti!" });
 });
