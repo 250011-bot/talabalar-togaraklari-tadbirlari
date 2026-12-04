@@ -3,20 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Talabalar to'garaklari</title>
+    <title>UniClub — Talabalar to'garaklari</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <nav>
-    <a href="index.html">Bosh sahifa</a>
-    <a href="clubs.html">To'garaklar</a>
-    <a href="events.html">Tadbirlar</a>
-    <a href="login.html">Kirish</a>
 
-  </nav> 
- <h1>Xush kelibsiz!</h1>
- <p>Universitet to'garaklariga qo'shiling va tadbirlarda qatnashing.</p>
- <script src="js/script.js"></script>
-    
+    <!-- Header -->
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="index.html" class="logo">🎓 UniClub</a>
+            <nav class="nav-links">
+                <a href="index.html" class="active">Bosh sahifa</a>
+                <a href="clubs.html">To'garaklar</a>
+                <a href="events.html">Tadbirlar</a>
+            </nav>
+            <a href="login.html" class="btn">Kirish</a>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container hero-inner">
+            <div>
+                <span class="badge">🚀 Universitet hayoti bir joyda</span>
+                <h1>To'garaklarga qo'shiling, <span>tadbirlarni</span> o'tkazib yubormang</h1>
+                <p>Universitetdagi barcha to'garaklar, tadbirlar kalendari va e'lonlar bitta platformada.</p>
+                <div class="hero-buttons">
+                    <a href="clubs.html" class="btn">To'garaklarni ko'rish</a>
+                    <a href="register.html" class="btn btn-outline">Ro'yxatdan o'tish</a>
+                </div>
+            </div>
+            <div class="hero-image">🎯</div>
+        </div>
+    </section>
+
+    <!-- Statistika -->
+    <section>
+        <div class="container stats-grid">
+            <div class="stat"><h2>12+</h2><p>Faol to'garaklar</p></div>
+            <div class="stat"><h2>40+</h2><p>O'tkazilgan tadbirlar</p></div>
+            <div class="stat"><h2>500+</h2><p>Faol talabalar</p></div>
+        </div>
+    </section>
+
+    <!-- Imkoniyatlar -->
+    <section class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Platforma imkoniyatlari</h2>
+                <p>Talabalar va to'garak rahbarlari uchun qulay vositalar</p>
+            </div>
+            <div class="grid">
+                <div class="card">
+                    <div class="card-icon">🏛️</div>
+                    <h3>To'garaklar</h3>
+                    <p>Qiziqishingizga mos to'garakni toping va bir bosishda a'zo bo'ling.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📅</div>
+                    <h3>Tadbirlar kalendari</h3>
+                    <p>Yaqinlashayotgan tadbirlarni ko'ring va ularga ro'yxatdan o'ting.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📢</div>
+                    <h3>E'lonlar</h3>
+                    <p>To'garak rahbarlaridan muhim yangiliklarni birinchi bo'lib oling.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 UniClub — Web texnologiyalar jamoaviy loyihasi</p>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
 </body>
 </html>
+

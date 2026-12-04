@@ -3,19 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tadbirlar</title>
+    <title>Tadbirlar — UniClub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <nav>
-        <a href="index.html">Bosh sahifa</a>
-        <a href="clubs.html">To'garaklar</a>
-        <a href="events.html">Tadbirlar</a>
-        <a href="login.html">Kirish</a>
-    </nav>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="index.html" class="logo">🎓 UniClub</a>
+            <nav class="nav-links">
+                <a href="index.html">Bosh sahifa</a>
+                <a href="clubs.html">To'garaklar</a>
+                <a href="events.html" class="active">Tadbirlar</a>
+            </nav>
+            <a href="login.html" class="btn">Kirish</a>
+        </div>
+    </header>
 
-    <h1>Tadbirlar</h1>
-    <div id="eventList"></div>
+    <section class="page-header">
+        <div class="container">
+            <h1>Tadbirlar</h1>
+            <p>Yaqinlashayotgan tadbirlarga ro'yxatdan o'ting</p>
+        </div>
+    </section>
+
+    <main class="container">
+        <div id="eventList"></div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 UniClub — Web texnologiyalar jamoaviy loyihasi</p>
+        </div>
+    </footer>
 
     <script src="js/events.js"></script>
 </body>
