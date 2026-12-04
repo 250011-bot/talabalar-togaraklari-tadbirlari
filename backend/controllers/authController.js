@@ -1,69 +1,80 @@
+// ===== Ro'yxatdan o'tish, kirish va profil =====
 const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const AppError = require("../utils/AppError");
+const { pick } = require("../utils/helpers");
+const { createToken } = require("../middleware/auth");
 
-function createToken(user) {
-  return jwt.sign(
-    { id: user._id, role: user.role },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
-  );
-}
+// Email topilmaganda ham parol tekshirilgandek vaqt sarflanadi,
+// shunda javob tezligidan qaysi email ro'yxatda borligini bilib bo'lmaydi
+const DUMMY_HASH = bcrypt.hashSync("uniclub-dummy-password", 10);
 
-function userData(user) {
-  return { id: user._id, name: user.name, email: user.email, role: user.role };
+function isFilledString(value) {
+  return typeof value === "string" && value.trim() !== "";
 }
 
 // POST /api/auth/register
 exports.register = async (req, res) => {
-  try {
-    const { name, email, password, role } = req.body;
+  const data = pick(req.body, ["name", "email", "password", "role"]);
 
-    if (!name || !email || !password) {
-      return res.status(400).json({ message: "Ism, email va parol majburiy" });
-    }
-    if (password.length < 6) {
-      return res.status(400).json({ message: "Parol kamida 6 ta belgidan iborat bo'lishi kerak" });
-    }
-    if (role && !["talaba", "rahbar"].includes(role)) {
-      return res.status(400).json({ message: "Rol faqat 'talaba' yoki 'rahbar' bo'lishi mumkin" });
-    }
-
-    const exists = await User.findOne({ email: email.toLowerCase() });
-    if (exists) {
-      return res.status(409).json({ message: "Bu email allaqachon ro'yxatdan o'tgan" });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await User.create({ name, email, password: hashedPassword, role });
-
-    res.status(201).json({ token: createToken(user), user: userData(user) });
-  } catch (err) {
-    res.status(500).json({ message: "Server xatosi", error: err.message });
+  if (!isFilledString(data.name) || !isFilledString(data.email) || !isFilledString(data.password)) {
+    throw new AppError(400, "Ism, email va parol majburiy");
   }
+
+  const exists = await User.exists({ email: data.email.trim().toLowerCase() });
+  if (exists) throw new AppError(409, "Bu email allaqachon ro'yxatdan o'tgan");
+
+  const user = await User.create(data);
+  res.status(201).json({ token: createToken(user), user });
 };
 
 // POST /api/auth/login
 exports.login = async (req, res) => {
-  try {
-    const { email, password } = req.body;
+  const { email, password } = req.body || {};
 
-    if (!email || !password) {
-      return res.status(400).json({ message: "Email va parol majburiy" });
-    }
-
-    const user = await User.findOne({ email: email.toLowerCase() });
-    if (!user) {
-      return res.status(401).json({ message: "Email yoki parol noto'g'ri" });
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(401).json({ message: "Email yoki parol noto'g'ri" });
-    }
-
-    res.json({ token: createToken(user), user: userData(user) });
-  } catch (err) {
-    res.status(500).json({ message: "Server xatosi", error: err.message });
+  if (!isFilledString(email) || !isFilledString(password)) {
+    throw new AppError(400, "Email va parol majburiy");
   }
+
+  const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+password");
+  const isMatch = user
+    ? await user.comparePassword(password)
+    : await bcrypt.compare(password, DUMMY_HASH).then(() => false);
+
+  if (!isMatch) throw new AppError(401, "Email yoki parol noto'g'ri");
+
+  res.json({ token: createToken(user), user });
+};
+
+// GET /api/auth/me
+exports.me = async (req, res) => {
+  res.json({ user: req.user });
+};
+
+// PATCH /api/auth/me — ismni o'zgartirish
+exports.updateMe = async (req, res) => {
+  const data = pick(req.body, ["name"]);
+  if (!isFilledString(data.name)) throw new AppError(400, "Ism majburiy");
+
+  req.user.name = data.name;
+  await req.user.save();
+  res.json({ user: req.user });
+};
+
+// PATCH /api/auth/password — parolni o'zgartirish
+exports.changePassword = async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+
+  if (!isFilledString(currentPassword) || !isFilledString(newPassword)) {
+    throw new AppError(400, "Joriy va yangi parol majburiy");
+  }
+
+  const user = await User.findById(req.user._id).select("+password");
+  if (!(await user.comparePassword(currentPassword))) {
+    throw new AppError(401, "Joriy parol noto'g'ri");
+  }
+
+  user.password = newPassword;
+  await user.save();
+  res.json({ message: "Parol yangilandi", token: createToken(user) });
 };
