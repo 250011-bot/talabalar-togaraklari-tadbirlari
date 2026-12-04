@@ -1,19 +1,39 @@
-require("dotenv").config();
-const express = require("express");
-const cors = require("cors");
-const mongoose = require("mongoose");
-const app = express();
-app.use(cors());
-app.use(express.json());
-app.use("/api/clubs", require("./routes/clubs"));
-app.use("/api/events", require("./routes/events"));
-app.use("/api/auth", require("./routes/auth"));      
-app.get("/", (req, res) => {
-  res.json({ message: "Talabalar to'garaklari API ishlayapti!" });
+// ===== Serverni ishga tushirish =====
+require("dotenv").config({ quiet: true });
+
+const config = require("./config");
+const app = require("./app");
+const { connectDB, disconnectDB } = require("./config/db");
+
+async function start() {
+  try {
+    config.validate();
+    // Avval bazaga ulanamiz, keyin so'rovlarni qabul qilamiz
+    await connectDB(config.mongoUri);
+  } catch (err) {
+    console.error("Server ishga tushmadi:", err.message);
+    process.exit(1);
+  }
+
+  const server = app.listen(config.port, () => {
+    console.log(`Server ${config.port}-portda ishlayapti (${config.env})`);
+  });
+
+  // Ctrl+C yoki hosting to'xtatganda ulanishlarni to'g'ri yopish
+  const shutdown = (signal) => {
+    console.log(`${signal} qabul qilindi, server to'xtatilmoqda...`);
+    server.close(async () => {
+      await disconnectDB();
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10000).unref();
+  };
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+}
+
+process.on("unhandledRejection", (err) => {
+  console.error("Kutilmagan xato:", err);
 });
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB ga ulandi"))
-  .catch((err) => console.log("Ulanish xatosi:", err.message));
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server ${PORT}-portda`));
+
+start();
