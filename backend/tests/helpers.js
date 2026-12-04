@@ -11,10 +11,11 @@ const { MongoMemoryServer } = require("mongodb-memory-server-core");
 const app = require("../app");
 
 let mongod;
+const TEST_DB = "uniclub-test";
 
 async function startDb() {
   mongod = await MongoMemoryServer.create();
-  await mongoose.connect(mongod.getUri());
+  await mongoose.connect(mongod.getUri(TEST_DB));
   // Unique indekslar tayyor bo'lishini kutamiz
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
 }
@@ -28,6 +29,9 @@ async function clearDb() {
   const collections = Object.values(mongoose.connection.collections);
   await Promise.all(collections.map((collection) => collection.deleteMany({})));
 }
+
+// Boshqa jarayon (masalan, seed skripti) shu vaqtinchalik bazaga ulanishi uchun
+const dbUri = () => mongod.getUri(TEST_DB);
 
 const api = () => request(app);
 
@@ -57,4 +61,4 @@ function futureDate(days = 3) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-module.exports = { startDb, stopDb, clearDb, api, createUser, auth, futureDate };
+module.exports = { startDb, stopDb, clearDb, dbUri, api, createUser, auth, futureDate };
