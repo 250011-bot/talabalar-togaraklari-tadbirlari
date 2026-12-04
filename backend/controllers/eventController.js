@@ -4,6 +4,7 @@ const Club = require("../models/Club");
 const AppError = require("../utils/AppError");
 const { pick, isObjectId, parseBoolean, parseDate } = require("../utils/helpers");
 const { getOwnedClub } = require("../utils/clubAccess");
+const { paginate, sendList } = require("../utils/pagination");
 
 const EDITABLE_FIELDS = ["title", "description", "date", "location", "club", "capacity"];
 
@@ -50,7 +51,7 @@ function normalizeCapacity(data) {
   if (data.capacity === "" || data.capacity === null) data.capacity = null;
 }
 
-// GET /api/events?club=<id>&upcoming=true&from=2026-12-01&to=2026-12-31
+// GET /api/events?club=<id>&upcoming=true&from=2026-12-01&to=2026-12-31&page=1&limit=10
 exports.getEvents = async (req, res) => {
   const { club, upcoming, from, to } = req.query;
   const filter = {};
@@ -69,8 +70,9 @@ exports.getEvents = async (req, res) => {
   }
   if (Object.keys(date).length) filter.date = date;
 
-  const events = await populateEvent(Event.find(filter).sort({ date: 1, _id: 1 }));
-  res.json(events.map((event) => toEventJSON(event, req.user)));
+  const query = populateEvent(Event.find(filter).sort({ date: 1, _id: 1 }));
+  const { items, meta } = await paginate(req, query, Event, filter);
+  sendList(res, items.map((event) => toEventJSON(event, req.user)), meta);
 };
 
 // GET /api/events/:id

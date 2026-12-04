@@ -4,6 +4,7 @@ const Event = require("../models/Event");
 const Announcement = require("../models/Announcement");
 const AppError = require("../utils/AppError");
 const { pick, escapeRegex, assertOwner, parseBoolean } = require("../utils/helpers");
+const { paginate, sendList } = require("../utils/pagination");
 
 const EDITABLE_FIELDS = ["name", "description", "category"];
 
@@ -25,7 +26,7 @@ async function findClubOr404(id) {
   return club;
 }
 
-// GET /api/clubs?category=IT&search=dastur&mine=true
+// GET /api/clubs?category=IT&search=dastur&mine=true&page=1&limit=10
 exports.getClubs = async (req, res) => {
   const { category, search, mine } = req.query;
   const filter = {};
@@ -47,8 +48,9 @@ exports.getClubs = async (req, res) => {
     filter.$or = [{ members: req.user._id }, { leader: req.user._id }];
   }
 
-  const clubs = await Club.find(filter).sort({ createdAt: -1, _id: -1 }).populate("leader", "name");
-  res.json(clubs.map((club) => toClubJSON(club, req.user)));
+  const query = Club.find(filter).sort({ createdAt: -1, _id: -1 }).populate("leader", "name");
+  const { items, meta } = await paginate(req, query, Club, filter);
+  sendList(res, items.map((club) => toClubJSON(club, req.user)), meta);
 };
 
 // GET /api/clubs/:id

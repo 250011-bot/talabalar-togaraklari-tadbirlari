@@ -558,3 +558,79 @@ describe("Statistika", () => {
     });
   });
 });
+
+// ---------------------------------------------------------------
+describe("Sahifalash (pagination)", () => {
+  const { seedDemo } = require("../seed/seed");
+
+  // Frontenddagi dashboard.js dagi toArray() bilan bir xil mantiq
+  const toArray = (data, key) => (Array.isArray(data) ? data : data[key] || data.data || []);
+
+  it("page berilmasa avvalgidek oddiy massiv qaytadi", async () => {
+    await seedDemo();
+    const clubs = await api().get("/api/clubs");
+    assert.ok(Array.isArray(clubs.body));
+    assert.equal(clubs.body.length, 12);
+
+    const limited = await api().get("/api/clubs?limit=4");
+    assert.ok(Array.isArray(limited.body));
+    assert.equal(limited.body.length, 4);
+  });
+
+  it("page bilan { data, page, limit, total, totalPages } qaytadi", async () => {
+    await seedDemo();
+    const first = await api().get("/api/clubs?page=1&limit=5");
+    assert.equal(first.status, 200);
+    assert.equal(first.body.data.length, 5);
+    assert.deepEqual(
+      { page: first.body.page, limit: first.body.limit, total: first.body.total, totalPages: first.body.totalPages },
+      { page: 1, limit: 5, total: 12, totalPages: 3 }
+    );
+
+    const last = await api().get("/api/clubs?page=3&limit=5");
+    assert.equal(last.body.data.length, 2);
+
+    // Sahifalar takrorlanmaydi
+    const second = await api().get("/api/clubs?page=2&limit=5");
+    const ids = [...first.body.data, ...second.body.data, ...last.body.data].map((c) => c._id);
+    assert.equal(new Set(ids).size, 12);
+
+    const beyond = await api().get("/api/clubs?page=9&limit=5");
+    assert.deepEqual(beyond.body.data, []);
+
+    // limit berilmasa — 10 ta
+    const defaults = await api().get("/api/clubs?page=1");
+    assert.equal(defaults.body.data.length, 10);
+    assert.equal(defaults.body.limit, 10);
+
+    // Frontend { data: [...] } ni ham tushunadi
+    assert.equal(toArray(first.body, "clubs").length, 5);
+  });
+
+  it("filtr bilan total to'g'ri hisoblanadi", async () => {
+    await seedDemo();
+    const res = await api().get("/api/clubs?category=IT&page=1&limit=2");
+    assert.equal(res.body.total, 3);
+    assert.equal(res.body.totalPages, 2);
+  });
+
+  it("tadbir va e'lonlarda ham ishlaydi", async () => {
+    await seedDemo();
+    const events = await api().get("/api/events?page=2&limit=4");
+    assert.equal(events.body.data.length, 4);
+    assert.equal(events.body.total, 10);
+    assert.ok(events.body.data[0].club.name);
+
+    const anns = await api().get("/api/announcements?page=1&limit=4&important=true");
+    assert.equal(anns.body.total, 3);
+    assert.ok(anns.body.data.every((a) => a.important));
+  });
+
+  it("noto'g'ri page va limit 400 qaytaradi", async () => {
+    for (const q of ["page=0", "page=abc", "page=1.5", "limit=0", "limit=101", "page=1&limit=-3"]) {
+      const res = await api().get(`/api/clubs?${q}`);
+      assert.equal(res.status, 400, q);
+      assert.match(res.body.message, /butun son/);
+    }
+  });
+});

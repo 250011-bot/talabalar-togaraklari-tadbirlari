@@ -3,6 +3,7 @@ const Announcement = require("../models/Announcement");
 const AppError = require("../utils/AppError");
 const { pick, isObjectId, assertOwner, parseBoolean } = require("../utils/helpers");
 const { getOwnedClub } = require("../utils/clubAccess");
+const { paginate, sendList } = require("../utils/pagination");
 
 const EDITABLE_FIELDS = ["title", "text", "important", "club"];
 
@@ -26,9 +27,9 @@ async function normalizeClub(data, user) {
   await getOwnedClub(data.club, user, "e'lon joylay olasiz");
 }
 
-// GET /api/announcements?important=true&club=<id>&limit=10
+// GET /api/announcements?important=true&club=<id>&page=1&limit=10
 exports.getAnnouncements = async (req, res) => {
-  const { important, club, limit } = req.query;
+  const { important, club } = req.query;
   const filter = {};
 
   if (parseBoolean(important) !== undefined) filter.important = parseBoolean(important);
@@ -38,16 +39,9 @@ exports.getAnnouncements = async (req, res) => {
     filter.club = club;
   }
 
-  let query = Announcement.find(filter).sort({ createdAt: -1, _id: -1 });
-  if (limit !== undefined) {
-    const n = Number(limit);
-    if (!Number.isInteger(n) || n < 1 || n > 100) {
-      throw new AppError(400, "limit 1 dan 100 gacha butun son bo'lishi kerak");
-    }
-    query = query.limit(n);
-  }
-
-  res.json(await populateAnnouncement(query));
+  const query = populateAnnouncement(Announcement.find(filter).sort({ createdAt: -1, _id: -1 }));
+  const { items, meta } = await paginate(req, query, Announcement, filter);
+  sendList(res, items, meta);
 };
 
 // GET /api/announcements/:id
