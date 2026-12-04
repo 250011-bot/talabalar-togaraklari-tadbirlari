@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boshqaruv paneli — UniClub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app-header"></div>
+
+    <section class="page-header">
+        <div class="container">
+            <h1>Boshqaruv paneli</h1>
+            <p id="welcomeText">To'garaklar, tadbirlar va e'lonlarni boshqaring</p>
+        </div>
+    </section>
+
+    <main class="container">
+        <!-- Statistika -->
+        <div class="stats-grid dashboard-stats">
+            <div class="stat"><h2 id="statClubs">0</h2><p>To'garaklar</p></div>
+            <div class="stat"><h2 id="statEvents">0</h2><p>Tadbirlar</p></div>
+            <div class="stat"><h2 id="statUpcoming">0</h2><p>Yaqin 7 kundagi tadbirlar</p></div>
+        </div>
+
+        <!-- Bo'limlar -->
+        <div class="filters tabs">
+            <button class="filter-btn active" data-tab="clubPanel">🏛️ To'garak qo'shish</button>
+            <button class="filter-btn" data-tab="eventPanel">📅 Tadbir qo'shish</button>
+            <button class="filter-btn" data-tab="announcementPanel">📢 E'lon qo'shish</button>
+        </div>
+
+        <!-- To'garak qo'shish -->
+        <section class="panel" id="clubPanel">
+            <form id="clubForm" class="form-grid">
+                <div>
+                    <label>To'garak nomi</label>
+                    <input type="text" id="clubName" placeholder="Masalan: Dasturlash to'garagi" required>
+                </div>
+                <div>
+                    <label>Kategoriya</label>
+                    <select id="clubCategory">
+                        <option value="IT">💻 IT</option>
+                        <option value="Sport">⚽ Sport</option>
+                        <option value="Til">🗣️ Til</option>
+                        <option value="San'at">🎨 San'at</option>
+                        <option value="Fan">🔬 Fan</option>
+                    </select>
+                </div>
+                <div class="full">
+                    <label>Tavsif</label>
+                    <textarea id="clubDescription" rows="3" placeholder="To'garak haqida qisqacha"></textarea>
+                </div>
+                <button type="submit" class="btn">➕ To'garak qo'shish</button>
+            </form>
+        </section>
+
+        <!-- Tadbir qo'shish -->
+        <section class="panel hidden" id="eventPanel">
+            <form id="eventForm" class="form-grid">
+                <div>
+                    <label>Tadbir nomi</label>
+                    <input type="text" id="eventTitle" placeholder="Masalan: Hackathon" required>
+                </div>
+                <div>
+                    <label>To'garak</label>
+                    <select id="eventClub" required></select>
+                </div>
+                <div>
+                    <label>Sana va vaqt</label>
+                    <input type="datetime-local" id="eventDate" required>
+                </div>
+                <div>
+                    <label>Joy</label>
+                    <input type="text" id="eventLocation" placeholder="Masalan: A-blok" required>
+                </div>
+                <div class="full">
+                    <label>Tavsif</label>
+                    <textarea id="eventDescription" rows="3" placeholder="Tadbir haqida qisqacha"></textarea>
+                </div>
+                <button type="submit" class="btn">➕ Tadbir qo'shish</button>
+            </form>
+        </section>
+
+        <!-- E'lon qo'shish -->
+        <section class="panel hidden" id="announcementPanel">
+            <form id="announcementForm" class="form-grid">
+                <div class="full">
+                    <label>Sarlavha</label>
+                    <input type="text" id="announcementTitle" placeholder="Masalan: Mashg'ulot vaqti o'zgardi" required>
+                </div>
+                <div class="full">
+                    <label>Matn</label>
+                    <textarea id="announcementText" rows="4" placeholder="E'lon matni" required></textarea>
+                </div>
+                <label class="checkbox">
+                    <input type="checkbox" id="announcementImportant"> 🔥 Muhim e'lon
+                </label>
+                <button type="submit" class="btn">📢 E'lon joylash</button>
+            </form>
+        </section>
+
+        <!-- To'garaklar ro'yxati -->
+        <section class="panel">
+            <h2 class="panel-title">🏛️ Barcha to'garaklar</h2>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Nomi</th><th>Kategoriya</th><th>Amallar</th></tr>
+                    </thead>
+                    <tbody id="clubTable"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

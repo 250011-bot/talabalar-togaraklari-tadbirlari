@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To'garaklar — UniClub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app-header"></div>
+
+    <section class="page-header">
+        <div class="container">
+            <h1>To'garaklar</h1>
+            <p>Qiziqishingizga mos to'garakni toping va a'zo bo'ling</p>
+        </div>
+    </section>
+
+    <main class="container">
+        <div class="toolbar">
+            <input type="text" id="search" class="search-input" placeholder="🔍 To'garak nomini qidiring...">
+            <div class="filters">
+                <button class="filter-btn active" data-category="all">Barchasi</button>
+                <button class="filter-btn" data-category="IT">💻 IT</button>
+                <button class="filter-btn" data-category="Sport">⚽ Sport</button>
+                <button class="filter-btn" data-category="Til">🗣️ Til</button>
+                <button class="filter-btn" data-category="San'at">🎨 San'at</button>
+                <button class="filter-btn" data-category="Fan">🔬 Fan</button>
+            </div>
+        </div>
+
+        <div id="clubList"></div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/clubs.js"></script>
+</body>
+</html>

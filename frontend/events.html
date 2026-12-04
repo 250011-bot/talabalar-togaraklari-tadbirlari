@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tadbirlar — UniClub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app-header"></div>
+
+    <section class="page-header">
+        <div class="container">
+            <h1>Tadbirlar</h1>
+            <p>Yaqinlashayotgan tadbirlarga ro'yxatdan o'ting</p>
+        </div>
+    </section>
+
+    <main class="container">
+        <div class="toolbar">
+            <div class="filters">
+                <button class="filter-btn active" data-view="list">📋 Ro'yxat</button>
+                <button class="filter-btn" data-view="calendar">📅 Kalendar</button>
+            </div>
+        </div>
+
+        <!-- Ro'yxat ko'rinishi -->
+        <div id="eventList"></div>
+
+        <!-- Kalendar ko'rinishi -->
+        <div id="calendarView" class="hidden">
+            <div class="calendar-header">
+                <button class="btn btn-outline btn-sm" id="prevMonth">← Oldingi</button>
+                <h2 id="monthTitle"></h2>
+                <button class="btn btn-outline btn-sm" id="nextMonth">Keyingi →</button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+            <div id="dayEvents"></div>
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/events.js"></script>
+</body>
+</html>
