@@ -72,10 +72,11 @@ describe("Auth", () => {
       .send({ name: "Ali Valiyev", email: "Ali@Univ.uz", password: "parol123", role: "rahbar" });
     assert.equal(res.status, 201);
     assert.ok(res.body.token);
+    // Frontend kutgan aniq shakl: { id, name, email, role }
+    assert.deepEqual(Object.keys(res.body.user).sort(), ["email", "id", "name", "role"]);
     assert.equal(res.body.user.name, "Ali Valiyev");
     assert.equal(res.body.user.email, "ali@univ.uz");
     assert.equal(res.body.user.role, "rahbar");
-    assert.equal(res.body.user.password, undefined);
   });
 
   it("rol ko'rsatilmasa talaba bo'ladi", async () => {
@@ -184,8 +185,8 @@ describe("To'garaklar", () => {
   it("leader va members ni body orqali o'zgartirib bo'lmaydi", async () => {
     const leader = await createUser("rahbar");
     const other = await createUser("rahbar");
-    const club = await createClub(leader.token, { leader: other.user._id, members: [other.user._id] });
-    assert.equal(club.leader._id, leader.user._id);
+    const club = await createClub(leader.token, { leader: other.user.id, members: [other.user.id] });
+    assert.equal(club.leader._id, leader.user.id);
     assert.equal(club.membersCount, 0);
   });
 

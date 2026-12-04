@@ -9,6 +9,11 @@ const { createToken } = require("../middleware/auth");
 // shunda javob tezligidan qaysi email ro'yxatda borligini bilib bo'lmaydi
 const DUMMY_HASH = bcrypt.hashSync("uniclub-dummy-password", 10);
 
+// Frontend kutgan shakl: { id, name, email, role } (parol hech qachon qaytmaydi)
+function userData(user) {
+  return { id: String(user._id), name: user.name, email: user.email, role: user.role };
+}
+
 function isFilledString(value) {
   return typeof value === "string" && value.trim() !== "";
 }
@@ -25,7 +30,7 @@ exports.register = async (req, res) => {
   if (exists) throw new AppError(409, "Bu email allaqachon ro'yxatdan o'tgan");
 
   const user = await User.create(data);
-  res.status(201).json({ token: createToken(user), user });
+  res.status(201).json({ token: createToken(user), user: userData(user) });
 };
 
 // POST /api/auth/login
@@ -43,12 +48,12 @@ exports.login = async (req, res) => {
 
   if (!isMatch) throw new AppError(401, "Email yoki parol noto'g'ri");
 
-  res.json({ token: createToken(user), user });
+  res.json({ token: createToken(user), user: userData(user) });
 };
 
 // GET /api/auth/me
 exports.me = async (req, res) => {
-  res.json({ user: req.user });
+  res.json({ user: userData(req.user) });
 };
 
 // PATCH /api/auth/me — ismni o'zgartirish
@@ -58,7 +63,7 @@ exports.updateMe = async (req, res) => {
 
   req.user.name = data.name;
   await req.user.save();
-  res.json({ user: req.user });
+  res.json({ user: userData(req.user) });
 };
 
 // PATCH /api/auth/password — parolni o'zgartirish
