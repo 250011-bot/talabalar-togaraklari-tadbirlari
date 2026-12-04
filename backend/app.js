@@ -10,13 +10,22 @@ const { getStats } = require("./controllers/statsController");
 
 const app = express();
 
+// Hostingda (Render) foydalanuvchining haqiqiy IP sini bilish uchun —
+// aks holda rate limit hamma foydalanuvchini bitta odam deb hisoblaydi
+if (config.trustProxy) app.set("trust proxy", config.trustProxy);
+
 // Xavfsizlik sarlavhalari. API boshqa manzildan (frontend) chaqiriladi,
 // shuning uchun resurslarni boshqa originlarga berishga ruxsat beramiz
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 
+// CORS: brauzer faqat ruxsat berilgan saytlardan API ga so'rov yubora oladi.
+// Origin bo'lmasa (Postman, curl, REST Client) — ruxsat beriladi.
 app.use(
   cors({
-    origin: config.corsOrigin === "*" ? "*" : config.corsOrigin.split(",").map((o) => o.trim()),
+    origin(origin, callback) {
+      const allowed = !origin || config.clientUrls.includes(origin);
+      callback(null, allowed);
+    },
   })
 );
 

@@ -56,11 +56,30 @@ describe("Umumiy", () => {
     }
   });
 
-  it("xavfsizlik sarlavhalari va CORS bor", async () => {
-    const res = await api().get("/api/clubs").set("Origin", "http://localhost:5500");
-    assert.equal(res.headers["access-control-allow-origin"], "*");
+  it("xavfsizlik sarlavhalari bor", async () => {
+    const res = await api().get("/api/clubs");
     assert.equal(res.headers["x-content-type-options"], "nosniff");
     assert.equal(res.headers["x-powered-by"], undefined);
+  });
+
+  it("CORS: Live Server va CLIENT_URL ga ruxsat, begona saytga yo'q", async () => {
+    const allowed = ["http://127.0.0.1:5500", "http://localhost:5500", "https://uniclub.example.uz"];
+    for (const origin of allowed) {
+      const res = await api().get("/api/clubs").set("Origin", origin);
+      assert.equal(res.headers["access-control-allow-origin"], origin, origin);
+    }
+
+    const evil = await api().get("/api/clubs").set("Origin", "https://yomon-sayt.com");
+    assert.equal(evil.headers["access-control-allow-origin"], undefined);
+
+    // Brauzerdan oldindan yuboriladigan OPTIONS (preflight) so'rovi
+    const preflight = await api()
+      .options("/api/clubs")
+      .set("Origin", "http://127.0.0.1:5500")
+      .set("Access-Control-Request-Method", "POST")
+      .set("Access-Control-Request-Headers", "authorization,content-type");
+    assert.equal(preflight.status, 204);
+    assert.match(preflight.headers["access-control-allow-headers"], /authorization/i);
   });
 });
 

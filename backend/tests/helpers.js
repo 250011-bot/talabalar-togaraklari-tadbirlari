@@ -2,6 +2,7 @@
 // Haqiqiy bazaga tegilmaydi — har safar bo'sh baza yaratiladi va oxirida o'chiriladi
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = "test-secret-key-that-is-long-enough-1234567890";
+process.env.CLIENT_URL = "https://uniclub.example.uz/";
 
 const mongoose = require("mongoose");
 const request = require("supertest");
