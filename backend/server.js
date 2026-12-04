@@ -1,5 +1,8 @@
 // ===== Serverni ishga tushirish =====
-require("dotenv").config({ quiet: true });
+// .env shu papkadan o'qiladi (server qaysi papkadan ishga tushirilsa ham).
+// Render kabi hostingda .env bo'lmaydi — qiymatlar Environment Variables dan keladi.
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
 
 const config = require("./config");
 const app = require("./app");
