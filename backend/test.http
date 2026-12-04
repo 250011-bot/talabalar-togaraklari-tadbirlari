@@ -1,49 +1,152 @@
+# VS Code "REST Client" kengaytmasi bilan ishlatiladi.
+# So'rovlarni tartib bilan yuboring: avval 1-2 (token olinadi), keyin qolganlari.
 
-@baseUrl = http://localhost:5000
+@baseUrl = http://localhost:5000/api
+@leaderToken = {{registerLeader.response.body.token}}
+@studentToken = {{registerStudent.response.body.token}}
+@clubId = {{createClub.response.body._id}}
+@eventId = {{createEvent.response.body._id}}
+@announcementId = {{createAnnouncement.response.body._id}}
 
-### 1. Server ishlayaptimi?
-GET {{baseUrl}}/
+### 0. Server va baza holati
+GET {{baseUrl}}/health
 
-### 2. To'garak yaratish
+############################ AUTH ############################
+
+### 1. Rahbar sifatida ro'yxatdan o'tish
+# @name registerLeader
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Ali Valiyev",
+  "email": "rahbar@univ.uz",
+  "password": "parol123",
+  "role": "rahbar"
+}
+
+### 2. Talaba sifatida ro'yxatdan o'tish
+# @name registerStudent
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Vali Aliyev",
+  "email": "talaba@univ.uz",
+  "password": "parol123"
+}
+
+### 3. Kirish
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "rahbar@univ.uz",
+  "password": "parol123"
+}
+
+### 4. Men kimman?
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{leaderToken}}
+
+########################## TO'GARAKLAR ##########################
+
+### 5. To'garak yaratish (rahbar)
 # @name createClub
-POST {{baseUrl}}/api/clubs
+POST {{baseUrl}}/clubs
+Authorization: Bearer {{leaderToken}}
 Content-Type: application/json
 
 {
   "name": "Dasturlash to'garagi",
-  "description": "Dasturlashni o'rganuvchi talabalar uchun",
+  "description": "Web va mobil ilovalar yaratishni o'rganamiz",
   "category": "IT"
 }
 
-### 3. Barcha to'garaklar
-GET {{baseUrl}}/api/clubs
+### 6. Barcha to'garaklar (filtr: ?category=IT&search=dastur)
+GET {{baseUrl}}/clubs?category=IT
 
-### 4. Tadbir yaratish (avval 2-so'rovni yuboring!)
+### 7. To'garakni tahrirlash
+PATCH {{baseUrl}}/clubs/{{clubId}}
+Authorization: Bearer {{leaderToken}}
+Content-Type: application/json
+
+{
+  "description": "Yangi tavsif"
+}
+
+### 8. Talaba a'zo bo'ladi
+POST {{baseUrl}}/clubs/{{clubId}}/join
+Authorization: Bearer {{studentToken}}
+
+### 9. A'zolar ro'yxati (faqat rahbar)
+GET {{baseUrl}}/clubs/{{clubId}}/members
+Authorization: Bearer {{leaderToken}}
+
+########################## TADBIRLAR ##########################
+
+### 10. Tadbir yaratish (rahbar)
 # @name createEvent
-POST {{baseUrl}}/api/events
+POST {{baseUrl}}/events
+Authorization: Bearer {{leaderToken}}
 Content-Type: application/json
 
 {
   "title": "Hackathon",
   "description": "24 soatlik dasturlash musobaqasi",
-  "date": "2026-12-20",
+  "date": "2027-03-08T10:00",
   "location": "A-blok",
-  "club": "{{createClub.response.body._id}}"
+  "club": "{{clubId}}",
+  "capacity": 50
 }
 
-### 5. Barcha tadbirlar
-GET {{baseUrl}}/api/events
+### 11. Yaqinlashayotgan tadbirlar
+GET {{baseUrl}}/events?upcoming=true
 
-### 6. Bitta tadbir
-GET {{baseUrl}}/api/events/{{createEvent.response.body._id}}
+### 12. Talaba tadbirga yoziladi
+POST {{baseUrl}}/events/{{eventId}}/register
+Authorization: Bearer {{studentToken}}
 
-### 7. Tadbirni tahrirlash
-PUT {{baseUrl}}/api/events/{{createEvent.response.body._id}}
+### 13. Ishtirokchilar (faqat rahbar)
+GET {{baseUrl}}/events/{{eventId}}/participants
+Authorization: Bearer {{leaderToken}}
+
+### 14. Tadbirni tahrirlash
+PATCH {{baseUrl}}/events/{{eventId}}
+Authorization: Bearer {{leaderToken}}
 Content-Type: application/json
 
 {
   "location": "B-blok"
 }
 
-### 8. Tadbirni o'chirish
-DELETE {{baseUrl}}/api/events/{{createEvent.response.body._id}}
+########################## E'LONLAR ##########################
+
+### 15. E'lon joylash (rahbar)
+# @name createAnnouncement
+POST {{baseUrl}}/announcements
+Authorization: Bearer {{leaderToken}}
+Content-Type: application/json
+
+{
+  "title": "Mashg'ulot vaqti o'zgardi",
+  "text": "Shu haftadan boshlab mashg'ulotlar payshanba 16:00 da",
+  "important": true,
+  "club": "{{clubId}}"
+}
+
+### 16. Muhim e'lonlar
+GET {{baseUrl}}/announcements?important=true
+
+### 17. Statistika
+GET {{baseUrl}}/stats
+
+########################## O'CHIRISH ##########################
+
+### 18. E'lonni o'chirish
+DELETE {{baseUrl}}/announcements/{{announcementId}}
+Authorization: Bearer {{leaderToken}}
+
+### 19. To'garakni o'chirish (tadbir va e'lonlari ham o'chadi)
+DELETE {{baseUrl}}/clubs/{{clubId}}
+Authorization: Bearer {{leaderToken}}
