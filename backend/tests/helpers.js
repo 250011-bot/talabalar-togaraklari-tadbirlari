@@ -3,6 +3,7 @@
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = "test-secret-key-that-is-long-enough-1234567890";
 process.env.CLIENT_URL = "https://uniclub.example.uz/";
+process.env.RAHBAR_CODE = "test-rahbar-kodi";
 
 const mongoose = require("mongoose");
 const request = require("supertest");
@@ -38,6 +39,8 @@ async function createUser(role = "talaba", overrides = {}) {
     email: `user${counter}@univ.uz`,
     password: "parol123",
     role,
+    // Rahbar uchun maxfiy kod kerak
+    ...(role === "rahbar" ? { rahbarCode: process.env.RAHBAR_CODE } : {}),
     ...overrides,
   };
   const res = await api().post("/api/auth/register").send(body);

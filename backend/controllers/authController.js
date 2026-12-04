@@ -4,6 +4,7 @@ const User = require("../models/User");
 const AppError = require("../utils/AppError");
 const { pick } = require("../utils/helpers");
 const { createToken } = require("../middleware/auth");
+const config = require("../config");
 
 // Email topilmaganda ham parol tekshirilgandek vaqt sarflanadi,
 // shunda javob tezligidan qaysi email ro'yxatda borligini bilib bo'lmaydi
@@ -24,6 +25,17 @@ exports.register = async (req, res) => {
 
   if (!isFilledString(data.name) || !isFilledString(data.email) || !isFilledString(data.password)) {
     throw new AppError(400, "Ism, email va parol majburiy");
+  }
+
+  // Rahbar bo'lib ro'yxatdan o'tish uchun .env dagi RAHBAR_CODE ni bilish kerak.
+  // Aks holda istalgan talaba o'zini rahbar qilib, to'garak qo'sha olardi.
+  if (data.role === "rahbar") {
+    if (!config.rahbarCode) {
+      throw new AppError(403, "Rahbar sifatida ro'yxatdan o'tish hozircha yopiq. Administratorga murojaat qiling");
+    }
+    if (req.body.rahbarCode !== config.rahbarCode) {
+      throw new AppError(403, "Rahbar kodi noto'g'ri. Kodni universitet ma'muriyatidan oling");
+    }
   }
 
   const exists = await User.exists({ email: data.email.trim().toLowerCase() });

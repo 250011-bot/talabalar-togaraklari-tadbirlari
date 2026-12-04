@@ -2,6 +2,7 @@ const { describe, it, before, after, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 const { startDb, stopDb, clearDb, api, createUser, auth, futureDate } = require("./helpers");
 const Event = require("../models/Event");
+const config = require("../config");
 
 before(startDb);
 after(stopDb);
@@ -88,7 +89,7 @@ describe("Auth", () => {
   it("ro'yxatdan o'tish: token va parolsiz user qaytadi", async () => {
     const res = await api()
       .post("/api/auth/register")
-      .send({ name: "Ali Valiyev", email: "Ali@Univ.uz", password: "parol123", role: "rahbar" });
+      .send({ name: "Ali Valiyev", email: "Ali@Univ.uz", password: "parol123", role: "rahbar", rahbarCode: "test-rahbar-kodi" });
     assert.equal(res.status, 201);
     assert.ok(res.body.token);
     // Frontend kutgan aniq shakl: { id, name, email, role }
@@ -96,6 +97,39 @@ describe("Auth", () => {
     assert.equal(res.body.user.name, "Ali Valiyev");
     assert.equal(res.body.user.email, "ali@univ.uz");
     assert.equal(res.body.user.role, "rahbar");
+  });
+
+  it("rahbar bo'lish uchun to'g'ri RAHBAR_CODE kerak", async () => {
+    const body = { name: "Soxta Rahbar", email: "soxta@univ.uz", password: "parol123", role: "rahbar" };
+
+    const noCode = await api().post("/api/auth/register").send(body);
+    assert.equal(noCode.status, 403);
+    assert.match(noCode.body.message, /Rahbar kodi noto'g'ri/);
+
+    const wrongCode = await api().post("/api/auth/register").send({ ...body, rahbarCode: "xato-kod" });
+    assert.equal(wrongCode.status, 403);
+
+    const objectCode = await api().post("/api/auth/register").send({ ...body, rahbarCode: { $ne: "" } });
+    assert.equal(objectCode.status, 403);
+
+    // Talabaga kod kerak emas
+    const student = await api().post("/api/auth/register").send({ ...body, role: "talaba" });
+    assert.equal(student.status, 201);
+    assert.equal(student.body.user.role, "talaba");
+  });
+
+  it("RAHBAR_CODE sozlanmagan bo'lsa rahbar ro'yxatdan o'tishi yopiq", async () => {
+    const saved = config.rahbarCode;
+    config.rahbarCode = "";
+    try {
+      const res = await api()
+        .post("/api/auth/register")
+        .send({ name: "Ali", email: "ali2@univ.uz", password: "parol123", role: "rahbar", rahbarCode: "" });
+      assert.equal(res.status, 403);
+      assert.match(res.body.message, /yopiq/);
+    } finally {
+      config.rahbarCode = saved;
+    }
   });
 
   it("rol ko'rsatilmasa talaba bo'ladi", async () => {

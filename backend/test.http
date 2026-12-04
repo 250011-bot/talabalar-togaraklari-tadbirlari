@@ -13,7 +13,7 @@ GET {{baseUrl}}/health
 
 ############################ AUTH ############################
 
-### 1. Rahbar sifatida ro'yxatdan o'tish
+### 1. Rahbar sifatida ro'yxatdan o'tish (rahbarCode .env dagi RAHBAR_CODE dan olinadi)
 # @name registerLeader
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
@@ -22,7 +22,8 @@ Content-Type: application/json
   "name": "Ali Valiyev",
   "email": "rahbar@univ.uz",
   "password": "parol123",
-  "role": "rahbar"
+  "role": "rahbar",
+  "rahbarCode": "{{$dotenv RAHBAR_CODE}}"
 }
 
 ### 2. Talaba sifatida ro'yxatdan o'tish

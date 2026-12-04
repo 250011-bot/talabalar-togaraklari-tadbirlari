@@ -20,6 +20,8 @@ const config = {
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
   clientUrls: readClientUrls(),
+  // Rahbar bo'lib ro'yxatdan o'tish uchun maxfiy kod
+  rahbarCode: process.env.RAHBAR_CODE || "",
   // Render kabi hostinglarda server proksi ortida turadi: TRUST_PROXY=1
   trustProxy: Number(process.env.TRUST_PROXY) || 0,
 };
@@ -32,6 +34,9 @@ config.validate = () => {
   }
   if (config.env === "production" && config.jwtSecret.length < 32) {
     throw new Error("Production rejimida JWT_SECRET kamida 32 ta belgidan iborat bo'lishi kerak");
+  }
+  if (!config.rahbarCode) {
+    console.warn("Ogohlantirish: RAHBAR_CODE yo'q — rahbar sifatida ro'yxatdan o'tish yopiq bo'ladi");
   }
 };
 
