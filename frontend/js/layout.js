@@ -7,7 +7,8 @@ function renderHeader() {
     const links = [
         ["index.html", "Bosh sahifa"],
         ["clubs.html", "To'garaklar"],
-        ["events.html", "Tadbirlar"]
+        ["events.html", "Tadbirlar"],
+        ["announcements.html", "E'lonlar"]
     ];
 
     if (user && user.role === "rahbar") {
