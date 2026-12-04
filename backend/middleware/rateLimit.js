@@ -5,10 +5,13 @@ const config = require("../config");
 const skip = () => config.env === "test";
 const message = (text) => ({ message: text });
 
-// Kirish va ro'yxatdan o'tish: 15 daqiqada 20 ta urinish
+// Kirish va ro'yxatdan o'tish: 15 daqiqada 20 ta MUVAFFAQIYATSIZ urinish.
+// Muvaffaqiyatli kirishlar hisoblanmaydi — aks holda bitta Wi-Fi (bitta IP) dan
+// kirayotgan butun guruh 20 ta kirishdan keyin bloklanib qolardi.
 exports.authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
+  skipSuccessfulRequests: true,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   skip,

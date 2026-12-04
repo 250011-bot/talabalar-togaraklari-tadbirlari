@@ -22,7 +22,7 @@ Universitetdagi barcha to'garaklar, tadbirlar kalendari va e'lonlarni bitta plat
 
 Nega har bir kutubxona kerak:
 - **helmet** — bitta qator bilan xavfsizlik sarlavhalarini qo'yadi (masalan, `X-Content-Type-Options`, `X-Powered-By` ni yashirish).
-- **express-rate-limit** — parolni taxmin qilib ko'rish (brute force) hujumidan himoya: kirishga 15 daqiqada 20 ta urinish.
+- **express-rate-limit** — parolni taxmin qilib ko'rish (brute force) hujumidan himoya: kirishga 15 daqiqada 20 ta muvaffaqiyatsiz urinish.
 - **supertest** — testlarda serverni portga ulamasdan API'ga so'rov yuborish.
 - **mongodb-memory-server-core** — testlar uchun xotirada vaqtinchalik MongoDB. Testlar Atlas'dagi haqiqiy ma'lumotlarga tegmaydi.
 
@@ -205,7 +205,7 @@ erDiagram
 - JWT 7 kun amal qiladi. Foydalanuvchi roli har so'rovda tokendan emas, bazadan tekshiriladi.
 - Rahbar bo'lib ro'yxatdan o'tish uchun maxfiy `RAHBAR_CODE` kerak.
 - Har kim faqat o'z to'garagi, tadbiri va e'lonini o'zgartira oladi.
-- Kirish va ro'yxatdan o'tish: 15 daqiqada 20 ta urinish. Umumiy API: 15 daqiqada 1000 ta so'rov.
+- Kirish va ro'yxatdan o'tish: 15 daqiqada 20 ta muvaffaqiyatsiz urinish (muvaffaqiyatli kirishlar hisoblanmaydi). Umumiy API: 15 daqiqada 1000 ta so'rov.
 - CORS faqat frontend manzillariga ruxsat beradi (`127.0.0.1:5500`, `localhost:5500` va `CLIENT_URL`).
 - So'rovdan faqat ruxsat berilgan maydonlar olinadi, shuning uchun `leader`, `members` kabi maydonlarni yuborib bo'lmaydi.
 - NoSQL injection (`{"$ne": null}` kabi) va regex hujumlaridan himoya bor.
