@@ -63,7 +63,7 @@ npm run check               # bazada muammo yo'qligini tekshiradi
 | `npm run seed` | Bo'sh bazani demo ma'lumot bilan to'ldiradi. Bazada ma'lumot bo'lsa, hech narsani o'zgartirmaydi |
 | `npm run reset` | ⚠️ **Hammasini o'chirib**, demo ma'lumotni qaytadan yozadi |
 | `npm run check` | Qoidalar, indekslar, "yetim" havolalar va hash qilinmagan parollarni tekshiradi |
-| `npm test` | 30 ta test. MongoDB shart emas, test o'zi vaqtinchalik baza ochadi |
+| `npm test` | 28 ta test. MongoDB shart emas, test o'zi vaqtinchalik baza ochadi |
 
 ## Demo ma'lumotlar
 
@@ -87,6 +87,6 @@ const { User, Club, Event, Announcement, Membership, Registration } =
 Muhim:
 
 - **Bog'liq ma'lumotlarni avtomatik tozalash faqat shu modellar bilan ishlaydi.** Sinovda `feature/auth-api` backend'i o'zining eski `Club` modeli bilan to'garakni o'chirdi. Natijada uning tadbiri bazada egasiz qoldi, `npm run check` buni topdi. Eski `backend/models` o'rniga shu modellarni ishlatish kerak.
-- Hozirgi backend a'zolarni `clubs.members`, tadbir ishtirokchilarini `events.participants` massivida saqlaydi (`memberships`/`registrations` kolleksiyalarini ishlatmaydi). Validatorlar bu maydonlarga ham, umumiy e'londagi `club: null` ga ham ruxsat beradi.
-- Uzunlik chegaralari (`models/constants.js`) backend'dagidan qattiqroq bo'lmasligi kerak, indeks nomlari esa backend'dagi bilan bir xil bo'lishi kerak. Aks holda backend qabul qilgan ma'lumotni baza rad etadi.
+- `/api/announcements` uchun baza tayyor (`Announcement`), lekin backend'da bu route hali yo'q. Shuning uchun sayt hozir e'lonlarni demo ma'lumotdan ko'rsatyapti.
+- "A'zo bo'lish" va "Ro'yxatdan o'tish" tugmalari uchun baza tayyor (`Membership`, `Registration`), lekin ularga API hali yozilmagan.
 - Mongoose 9'da `{ new: true }` eskirgan, o'rniga `{ returnDocument: "after" }` yozish kerak.
