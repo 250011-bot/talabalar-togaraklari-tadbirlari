@@ -76,7 +76,8 @@ const validators = {
       title: str(...LIMITS.announcementTitle),
       text: str(...LIMITS.announcementText),
       important: { bsonType: "bool" },
-      club: objectId,
+      // null — umumiy e'lon (backend to'garaksiz e'lonni shunday saqlaydi)
+      club: { bsonType: ["objectId", "null"] },
       author: objectId,
       ...timestamps,
     },
