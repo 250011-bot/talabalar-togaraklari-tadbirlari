@@ -8,6 +8,8 @@ const EMAIL_REGEX = /^[^\sA-Z@]+@[^\sA-Z@]+\.[^\sA-Z@]+$/;
 // Bazaga faqat bcrypt hash tushadi: ochiq parolni saqlab bo'lmaydi
 const BCRYPT_HASH_REGEX = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
 
+// Chegaralar backend/models dagidan qattiqroq bo'lmasligi kerak: aks holda backend
+// qabul qilgan ma'lumotni baza rad etadi va foydalanuvchi "500" xatosini ko'radi
 const LIMITS = {
   userName: [2, 100],
   email: 254,
@@ -15,9 +17,9 @@ const LIMITS = {
   clubDescription: 1000,
   eventTitle: [3, 150],
   eventDescription: 2000,
-  location: [2, 200],
+  location: [1, 200],
   announcementTitle: [3, 150],
-  announcementText: [3, 3000],
+  announcementText: [1, 3000],
 };
 
 // Tadbir sanasi shu oraliqda bo'lishi kerak (xato kiritilgan yillarni ushlaydi)

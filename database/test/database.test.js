@@ -232,6 +232,27 @@ describe("MongoDB'ning o'zidagi himoya (backend'ni chetlab o'tganda ham)", () =>
     await failsValidation(raw("events").updateOne({}, { $unset: { club: "" } }));
   });
 
+  it("backend yozadigan hujjatlarni baza qabul qiladi (umumiy e'lon, qisqa matn va joy)", async () => {
+    const now = new Date();
+    const club = await models.Club.findOne();
+    const announcement = await raw("announcements").insertOne({
+      title: "Umumiy e'lon", text: "Ok", important: false, club: null, author: club.leader,
+      createdAt: now, updatedAt: now,
+    });
+    const event = await raw("events").insertOne({
+      title: "Tadbir", date: now, location: "A", club: club._id, capacity: null, participants: [],
+      createdAt: now, updatedAt: now,
+    });
+    await raw("announcements").deleteOne({ _id: announcement.insertedId });
+    await raw("events").deleteOne({ _id: event.insertedId });
+  });
+
+  it("to'garak nomi indeksi backend'dagi bilan bir xil nomda (name_1)", async () => {
+    const nameIndex = (await raw("clubs").indexes()).find((i) => i.key.name === 1);
+    assert.equal(nameIndex.name, "name_1");
+    assert.equal(nameIndex.unique, true);
+  });
+
   it("setup necha marta ishga tushirilsa ham xavfsiz", async () => {
     await setupDatabase(mongoose.connection, models);
     await setupDatabase(mongoose.connection, models);
