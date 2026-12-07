@@ -37,11 +37,10 @@ module.exports = function defineClub(mongoose) {
     baseOptions("clubs")
   );
 
-  // Bir xil nomli ikkita to'garak bo'lmaydi (katta-kichik harf farqsiz)
-  clubSchema.index(
-    { name: 1 },
-    { unique: true, collation: { locale: "en", strength: 2 }, name: "name_unique_ci" }
-  );
+  // Bir xil nomli ikkita to'garak bo'lmaydi (katta-kichik harf farqsiz).
+  // Nomi backend/models/Club.js dagi bilan bir xil ("name_1") bo'lishi shart: MongoDB bir xil
+  // indeksni ikki xil nom bilan yaratishga ruxsat bermaydi va backend ishga tushganda xato beradi
+  clubSchema.index({ name: 1 }, { unique: true, collation: { locale: "en", strength: 2 } });
   clubSchema.index({ category: 1 });
   clubSchema.index({ leader: 1 });
   clubSchema.index(
