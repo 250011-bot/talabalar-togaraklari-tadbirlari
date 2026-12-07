@@ -1,172 +1,200 @@
 // ===== Tadbirlar sahifasi: ro'yxat va kalendar =====
-const MONTHS = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
-const WEEKDAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
-
-// Server ishlamasa ko'rsatiladigan demo ma'lumotlar
-const DEMO_EVENTS = [
-    { _id: "e1", title: "Hackathon 2026", description: "24 soatlik dasturlash musobaqasi, g'oliblarga sovrinlar", date: "2026-12-08T10:00", location: "2-10PC xona", club: { name: "Dasturlash to'garagi" } },
-    { _id: "e2", title: "Speaking Club: Future Tech", description: "Texnologiyalar haqida ingliz tilida suhbat", date: "2026-12-10T16:00", location: "3-05 xona", club: { name: "Ingliz tili klubi" } },
-    { _id: "e3", title: "Shaxmat turniri", description: "Universitet chempionligi uchun bellashuv", date: "2026-12-12T15:00", location: "Aktlar zali", club: { name: "Shaxmat to'garagi" } },
-    { _id: "e4", title: "CTF musobaqasi", description: "Jamoaviy kiberxavfsizlik bellashuvi", date: "2026-12-15T11:00", location: "2-13PC xona", club: { name: "Kiberxavfsizlik klubi" } },
-    { _id: "e5", title: "Rasm ko'rgazmasi", description: "Talabalarning qishki ijod namunalari", date: "2026-12-17T14:00", location: "Kutubxona foyesi", club: { name: "Rassomlik studiyasi" } },
-    { _id: "e6", title: "Futbol: fakultetlararo final", description: "FIT va Iqtisodiyot fakultetlari o'yini", date: "2026-12-19T17:00", location: "Universitet stadioni", club: { name: "Futbol jamoasi" } },
-    { _id: "e7", title: "Debat kechasi", description: "Ingliz tilida qizg'in bahslar", date: "2026-12-20T16:00", location: "3-05 xona", club: { name: "Ingliz tili klubi" } },
-    { _id: "e8", title: "Robotlar ko'rgazmasi", description: "Talabalar yasagan robotlar namoyishi", date: "2026-12-24T11:00", location: "A-blok foyesi", club: { name: "Robototexnika" } },
-    { _id: "e9", title: "Yangi yil spektakli", description: "Teatr studiyasining bayramona premyerasi", date: "2026-12-28T18:00", location: "Katta zal", club: { name: "Teatr studiyasi" } },
-    { _id: "e10", title: "Ekologik aksiya", description: "Kampus hududiga 100 ta ko'chat ekamiz", date: "2027-01-10T09:00", location: "Kampus bog'i", club: { name: "Ekologiya klubi" } }
-];
-
-const eventList = document.getElementById("eventList");
+const listView = document.getElementById("listView");
 const calendarView = document.getElementById("calendarView");
+const eventList = document.getElementById("eventList");
+const eventCount = document.getElementById("eventCount");
 const calendarGrid = document.getElementById("calendarGrid");
 const monthTitle = document.getElementById("monthTitle");
 const dayEvents = document.getElementById("dayEvents");
-const viewButtons = document.querySelectorAll("[data-view]");
+const searchInput = document.getElementById("search");
 
-let events = [];
-let viewDate = new Date();
+const today = new Date();
+const state = {
+    events: [],
+    error: null,
+    view: "list",
+    filter: "upcoming",
+    search: "",
+    month: new Date(today.getFullYear(), today.getMonth(), 1),
+    selected: today,
+};
 
-// --- Yordamchi funksiyalar ---
-function isSameDay(a, b) {
-    return a.getFullYear() === b.getFullYear() &&
-           a.getMonth() === b.getMonth() &&
-           a.getDate() === b.getDate();
+document.getElementById("weekdays").innerHTML = DATE.weekdays.map((d) => `<span>${d}</span>`).join("");
+if (getUser()) document.getElementById("mineFilter").classList.remove("hidden");
+
+// --- Saralash ---
+function bySearch(event) {
+    const q = state.search.trim().toLowerCase();
+    if (!q) return true;
+    return [event.title, event.location, event.description, event.club && event.club.name]
+        .some((text) => (text || "").toLowerCase().includes(q));
 }
 
-function formatTime(date) {
-    return date.toTimeString().slice(0, 5);
-}
+const isPast = (event) => new Date(event.date) < new Date();
+const FILTERS = {
+    upcoming: (e) => !isPast(e),
+    mine: (e) => e.isRegistered,
+    past: isPast,
+};
+const EMPTY = {
+    upcoming: ["home.noUpcoming", "📭"],
+    mine: ["events.emptyMine", "🎟️"],
+    past: ["events.emptyPast", "🕘"],
+};
 
-function clubName(event) {
-    return (event.club && event.club.name) || "To'garak";
-}
-
-// --- Bitta tadbir kartochkasi ---
-function eventCard(event, index) {
-    const date = new Date(event.date);
-    return `
-        <div class="card event-card fade-up" style="animation-delay: ${index * 0.06}s">
-            <div class="date-badge">
-                <strong>${date.getDate()}</strong>
-                <span>${MONTHS[date.getMonth()].slice(0, 3)}</span>
-            </div>
-            <div class="event-body">
-                <h3>${event.title}</h3>
-                <p>${event.description || ""}</p>
-                <div class="event-meta">
-                    <span>🕒 ${formatTime(date)}</span>
-                    <span>📍 ${event.location || "—"}</span>
-                    <span>🏷️ ${clubName(event)}</span>
-                </div>
-                <button class="btn btn-sm" onclick="registerEvent(this)">Ro'yxatdan o'tish</button>
-            </div>
-        </div>
-    `;
+function filteredEvents() {
+    const list = state.events.filter(FILTERS[state.filter]).filter(bySearch);
+    // O'tganlar — eng yangisi birinchi, qolganlari — eng yaqini birinchi
+    const direction = state.filter === "past" ? -1 : 1;
+    return list.sort((a, b) => direction * (new Date(a.date) - new Date(b.date)));
 }
 
 // --- Ro'yxat ko'rinishi ---
 function renderList() {
-    const sorted = [...events].sort((a, b) => new Date(a.date) - new Date(b.date));
-    eventList.innerHTML = sorted.length
-        ? sorted.map(eventCard).join("")
-        : '<p class="empty">Hozircha tadbirlar yo\'q 📭</p>';
+    if (state.error) {
+        eventCount.textContent = "";
+        eventList.innerHTML = errorState(state.error);
+        return;
+    }
+    const list = filteredEvents();
+    eventCount.textContent = state.events.length ? t("events.count", { n: list.length }) : "";
+    if (list.length) {
+        eventList.innerHTML = list.map(eventCard).join("");
+    } else {
+        const [key, icon] = state.search.trim() ? ["common.notFound", "🔍"] : EMPTY[state.filter];
+        eventList.innerHTML = emptyState(t(key), icon);
+    }
 }
 
 // --- Kalendar ko'rinishi ---
 function renderCalendar() {
-    const year = viewDate.getFullYear();
-    const month = viewDate.getMonth();
-    monthTitle.textContent = `${MONTHS[month]} ${year}`;
+    const year = state.month.getFullYear();
+    const month = state.month.getMonth();
+    monthTitle.textContent = `${DATE.titles[month]} ${year}`;
 
     // Oy qaysi hafta kunidan boshlanadi (dushanba = 0)
     const offset = (new Date(year, month, 1).getDay() + 6) % 7;
     const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const today = new Date();
+    const visible = state.events.filter(bySearch);
 
-    let html = WEEKDAYS.map((w) => `<div class="weekday">${w}</div>`).join("");
-    html += '<div class="day empty"></div>'.repeat(offset);
-
+    let html = '<span class="day day-blank"></span>'.repeat(offset);
     for (let day = 1; day <= daysInMonth; day++) {
         const date = new Date(year, month, day);
-        const count = events.filter((e) => isSameDay(new Date(e.date), date)).length;
-
+        const count = visible.filter((e) => isSameDay(new Date(e.date), date)).length;
+        const selected = isSameDay(date, state.selected);
         const classes = ["day"];
         if (count) classes.push("has-event");
         if (isSameDay(date, today)) classes.push("today");
+        if (selected) classes.push("selected");
 
+        const label = formatDate(date, false) + (count ? `: ${t("events.count", { n: count })}` : "");
         html += `
-            <div class="${classes.join(" ")}" onclick="showDay(${year}, ${month}, ${day}, this)">
-                <span>${day}</span>
-                ${count ? `<small>${count} ta tadbir</small>` : ""}
-            </div>
-        `;
+            <button class="${classes.join(" ")}" data-day="${day}" aria-label="${esc(label)}" aria-pressed="${selected}">
+                <span class="day-num">${day}</span>
+                ${count ? `<span class="day-count">${count}</span>` : ""}
+            </button>`;
     }
-
     calendarGrid.innerHTML = html;
-    dayEvents.innerHTML = '<p class="hint">Tadbirlarni ko\'rish uchun kunni tanlang 👆</p>';
+    renderDay();
 }
 
-// --- Tanlangan kun tadbirlari ---
-function showDay(year, month, day, cell) {
-    document.querySelectorAll(".day.selected").forEach((c) => c.classList.remove("selected"));
-    cell.classList.add("selected");
-
-    const date = new Date(year, month, day);
-    const list = events.filter((e) => isSameDay(new Date(e.date), date));
-
-    dayEvents.innerHTML = `<h3 class="day-title">${day}-${MONTHS[month].toLowerCase()}</h3>` +
-        (list.length
-            ? `<div class="grid">${list.map(eventCard).join("")}</div>`
-            : '<p class="empty">Bu kunda tadbir yo\'q</p>');
-}
-
-// --- Oylarni almashtirish ---
-document.getElementById("prevMonth").addEventListener("click", () => {
-    viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
-    renderCalendar();
-});
-
-document.getElementById("nextMonth").addEventListener("click", () => {
-    viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
-    renderCalendar();
-});
-
-// --- Ro'yxat / Kalendar almashtirish ---
-viewButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-        viewButtons.forEach((b) => b.classList.remove("active"));
-        button.classList.add("active");
-
-        const isCalendar = button.dataset.view === "calendar";
-        eventList.classList.toggle("hidden", isCalendar);
-        calendarView.classList.toggle("hidden", !isCalendar);
-        if (isCalendar) renderCalendar();
-    });
-});
-
-// --- Tadbirga yozilish (faqat tizimga kirganlar uchun) ---
-function registerEvent(button) {
-    if (!getUser()) {
-        showToast("Ro'yxatdan o'tish uchun avval tizimga kiring", "error");
-        setTimeout(() => (window.location.href = "login.html"), 1200);
+// Tanlangan kun tadbirlari
+function renderDay() {
+    if (state.error) {
+        dayEvents.innerHTML = errorState(state.error);
         return;
     }
-    button.textContent = "✅ Ro'yxatdasiz";
-    button.disabled = true;
-    showToast("Tadbirga muvaffaqiyatli yozildingiz! 🎉");
+    const list = state.events
+        .filter((e) => isSameDay(new Date(e.date), state.selected))
+        .filter(bySearch)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+    dayEvents.innerHTML = `<h3 class="day-title">${formatDate(state.selected, false)}</h3>` +
+        (list.length
+            ? `<div class="grid grid-events">${list.map(eventCard).join("")}</div>`
+            : emptyState(t("cal.noEvents"), "🗓️"));
 }
 
-// --- Backenddan yuklash ---
-async function loadEvents() {
-    eventList.innerHTML = '<div class="card skeleton"></div>'.repeat(4);
-    try {
-        const data = await apiRequest("/events");
-        events = Array.isArray(data) ? data : data.events || data.data || [];
-    } catch (error) {
-        events = DEMO_EVENTS;
-        showToast("Server bilan aloqa yo'q — demo ma'lumotlar ko'rsatilmoqda", "error");
-    }
-    renderList();
+function render() {
+    if (state.view === "list") renderList();
+    else renderCalendar();
 }
+
+async function loadEvents() {
+    eventCount.textContent = "";
+    eventList.innerHTML = skeletonCards(4);
+    try {
+        state.events = toArray(await apiRequest("/events"));
+        state.error = null;
+    } catch (error) {
+        state.events = [];
+        state.error = error.message;
+    }
+    render();
+}
+
+// --- Hodisalar ---
+function setActive(buttons, attr, value) {
+    buttons.forEach((b) => {
+        const active = b.dataset[attr] === value;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", active);
+    });
+}
+
+const viewButtons = document.querySelectorAll("[data-view]");
+viewButtons.forEach((button) =>
+    button.addEventListener("click", () => {
+        state.view = button.dataset.view;
+        setActive(viewButtons, "view", state.view);
+        listView.classList.toggle("hidden", state.view !== "list");
+        calendarView.classList.toggle("hidden", state.view !== "calendar");
+        render();
+    })
+);
+
+const filterButtons = document.querySelectorAll("[data-filter]");
+filterButtons.forEach((button) =>
+    button.addEventListener("click", () => {
+        state.filter = button.dataset.filter;
+        setActive(filterButtons, "filter", state.filter);
+        renderList();
+    })
+);
+
+searchInput.addEventListener("input", debounce(() => {
+    state.search = searchInput.value;
+    render();
+}, 200));
+
+function changeMonth(step) {
+    state.month = new Date(state.month.getFullYear(), state.month.getMonth() + step, 1);
+    renderCalendar();
+}
+document.getElementById("prevMonth").addEventListener("click", () => changeMonth(-1));
+document.getElementById("nextMonth").addEventListener("click", () => changeMonth(1));
+document.getElementById("todayBtn").addEventListener("click", () => {
+    state.month = new Date(today.getFullYear(), today.getMonth(), 1);
+    state.selected = today;
+    renderCalendar();
+});
+
+calendarGrid.addEventListener("click", (e) => {
+    const cell = e.target.closest("[data-day]");
+    if (!cell) return;
+    state.selected = new Date(state.month.getFullYear(), state.month.getMonth(), Number(cell.dataset.day));
+    renderCalendar();
+    calendarGrid.querySelector(`[data-day="${cell.dataset.day}"]`).focus();
+    dayEvents.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+// Yozilish / bekor qilish tugmalari (ro'yxatda ham, kalendarda ham)
+document.getElementById("main").addEventListener("click", (e) =>
+    handleCardAction(e, {
+        onEvent: (event) => { replaceById(state.events, event); render(); },
+        onRetry: loadEvents,
+        onStale: loadEvents,
+    })
+);
 
 loadEvents();

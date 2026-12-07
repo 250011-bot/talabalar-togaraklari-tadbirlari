@@ -3,69 +3,131 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UniClub — Talabalar to'garaklari</title>
+    <meta name="description" content="Universitet to'garaklari, tadbirlar kalendari va e'lonlar bitta platformada" data-i18n-content="meta.description">
+    <meta name="theme-color" content="#4f46e5">
+    <title data-i18n="title.home">UniClub — Talabalar to'garaklari</title>
+    <script src="js/boot.js"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <div id="app-header"></div>
 
-    <!-- Hero -->
-    <section class="hero">
-        <div class="container hero-inner">
-            <div>
-                <span class="badge">🚀 Universitet hayoti bir joyda</span>
-                <h1>To'garaklarga qo'shiling, <span>tadbirlarni</span> o'tkazib yubormang</h1>
-                <p>Universitetdagi barcha to'garaklar, tadbirlar kalendari va e'lonlar bitta platformada.</p>
-                <div class="hero-buttons">
-                    <a href="clubs.html" class="btn">To'garaklarni ko'rish</a>
-                    <a href="register.html" class="btn btn-outline">Ro'yxatdan o'tish</a>
+    <main id="main">
+        <!-- Hero -->
+        <section class="hero">
+            <div class="container hero-inner">
+                <div class="hero-text">
+                    <span class="badge" data-i18n="home.badge">🚀 Universitet hayoti bir joyda</span>
+                    <h1 data-i18n-html="home.title">To'garaklarga qo'shiling, <span>tadbirlarni</span> o'tkazib yubormang</h1>
+                    <p data-i18n="home.subtitle">Universitetdagi barcha to'garaklar, tadbirlar kalendari va e'lonlar bitta platformada.</p>
+                    <div class="hero-buttons" id="heroButtons">
+                        <a href="clubs.html" class="btn btn-lg" data-i18n="home.ctaClubs">To'garaklarni ko'rish</a>
+                        <a href="register.html" class="btn btn-lg btn-outline" data-i18n="nav.register">Ro'yxatdan o'tish</a>
+                    </div>
+                </div>
+                <div class="hero-art" aria-hidden="true">
+                    <div class="hero-orb">🎓</div>
+                    <span class="bubble b1">💻</span>
+                    <span class="bubble b2">⚽</span>
+                    <span class="bubble b3">🎨</span>
+                    <span class="bubble b4">🔬</span>
+                    <span class="bubble b5">🗣️</span>
                 </div>
             </div>
-            <div class="hero-image">🎯</div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Statistika -->
-    <section>
-        <div class="container stats-grid">
-            <div class="stat reveal"><h2 data-count="12">0</h2><p>Faol to'garaklar</p></div>
-            <div class="stat reveal"><h2 data-count="40">0</h2><p>O'tkazilgan tadbirlar</p></div>
-            <div class="stat reveal"><h2 data-count="500">0</h2><p>Faol talabalar</p></div>
-        </div>
-    </section>
+        <!-- Statistika (backenddan) -->
+        <section class="container">
+            <div class="stats-grid stats-float">
+                <div class="stat reveal"><h2 data-stat="clubs">0</h2><p data-i18n="stat.clubs">To'garaklar</p></div>
+                <div class="stat reveal"><h2 data-stat="events">0</h2><p data-i18n="stat.events">Tadbirlar</p></div>
+                <div class="stat reveal"><h2 data-stat="upcomingWeek">0</h2><p data-i18n="stat.week">Shu haftada</p></div>
+                <div class="stat reveal"><h2 data-stat="students">0</h2><p data-i18n="stat.students">Talabalar</p></div>
+            </div>
+        </section>
 
-    <!-- Imkoniyatlar -->
-    <section class="section">
-        <div class="container">
-            <div class="section-title reveal">
-                <h2>Platforma imkoniyatlari</h2>
-                <p>Talabalar va to'garak rahbarlari uchun qulay vositalar</p>
+        <!-- Yaqin tadbirlar -->
+        <section class="section">
+            <div class="container">
+                <div class="section-head reveal">
+                    <div>
+                        <h2 data-i18n="home.upcomingTitle">📅 Yaqin tadbirlar</h2>
+                        <p data-i18n="home.upcomingSub">Joyingizni oldindan band qiling</p>
+                    </div>
+                    <a href="events.html" class="link-arrow" data-i18n="home.allEvents">Barcha tadbirlar →</a>
+                </div>
+                <div class="grid grid-events" id="upcomingEvents"></div>
             </div>
-            <div class="grid">
-                <div class="card reveal">
-                    <div class="card-icon">🏛️</div>
-                    <h3>To'garaklar</h3>
-                    <p>Qiziqishingizga mos to'garakni toping va bir bosishda a'zo bo'ling.</p>
+        </section>
+
+        <!-- Qanday ishlaydi -->
+        <section class="section section-tint">
+            <div class="container">
+                <div class="section-title reveal">
+                    <h2 data-i18n="how.title">Qanday ishlaydi?</h2>
+                    <p data-i18n="how.sub">Uch qadamda universitet hayotiga qo'shiling</p>
                 </div>
-                <div class="card reveal">
-                    <div class="card-icon">📅</div>
-                    <h3>Tadbirlar kalendari</h3>
-                    <p>Yaqinlashayotgan tadbirlarni ko'ring va ularga ro'yxatdan o'ting.</p>
+                <ol class="steps">
+                    <li class="step reveal">
+                        <span class="step-num" aria-hidden="true">1</span>
+                        <h3 data-i18n="how.s1t">Ro'yxatdan o'ting</h3>
+                        <p data-i18n="how.s1">Universitet emailingiz bilan bir daqiqada akkaunt oching.</p>
+                    </li>
+                    <li class="step reveal">
+                        <span class="step-num" aria-hidden="true">2</span>
+                        <h3 data-i18n="how.s2t">To'garak tanlang</h3>
+                        <p data-i18n="how.s2">Qiziqishingizga mos to'garakni toping va bir bosishda a'zo bo'ling.</p>
+                    </li>
+                    <li class="step reveal">
+                        <span class="step-num" aria-hidden="true">3</span>
+                        <h3 data-i18n="how.s3t">Tadbirlarga yoziling</h3>
+                        <p data-i18n="how.s3">Kalendardan tadbir tanlang va joyingizni band qiling.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- So'nggi e'lonlar -->
+        <section class="section">
+            <div class="container">
+                <div class="section-head reveal">
+                    <div>
+                        <h2 data-i18n="home.latestTitle">📢 So'nggi e'lonlar</h2>
+                        <p data-i18n="home.latestSub">To'garak rahbarlaridan yangiliklar</p>
+                    </div>
+                    <a href="announcements.html" class="link-arrow" data-i18n="home.allAnnouncements">Barcha e'lonlar →</a>
                 </div>
-                <div class="card reveal">
-                    <div class="card-icon">📢</div>
-                    <h3>E'lonlar</h3>
-                    <p>To'garak rahbarlaridan muhim yangiliklarni birinchi bo'lib oling.</p>
+                <div class="announcement-list" id="latestAnnouncements"></div>
+            </div>
+        </section>
+
+        <!-- Kategoriyalar -->
+        <section class="section section-tint">
+            <div class="container">
+                <div class="section-title reveal">
+                    <h2 data-i18n="home.categoriesTitle">Yo'nalishlar</h2>
+                    <p data-i18n="home.categoriesSub">Har kim o'ziga mos to'garak topadi</p>
+                </div>
+                <div class="category-grid">
+                    <a class="category-card cat-it reveal" href="clubs.html?category=IT"><span aria-hidden="true">💻</span><b data-i18n="cat.IT">IT</b></a>
+                    <a class="category-card cat-sport reveal" href="clubs.html?category=Sport"><span aria-hidden="true">⚽</span><b data-i18n="cat.Sport">Sport</b></a>
+                    <a class="category-card cat-til reveal" href="clubs.html?category=Til"><span aria-hidden="true">🗣️</span><b data-i18n="cat.Til">Til</b></a>
+                    <a class="category-card cat-art reveal" href="clubs.html?category=San%27at"><span aria-hidden="true">🎨</span><b data-i18n="cat.San'at">San'at</b></a>
+                    <a class="category-card cat-science reveal" href="clubs.html?category=Fan"><span aria-hidden="true">🔬</span><b data-i18n="cat.Fan">Fan</b></a>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
     <div id="app-footer"></div>
 
+    <script src="js/i18n.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/layout.js"></script>
-    <script src="js/script.js"></script>
+    <script src="js/home.js"></script>
 </body>
 </html>

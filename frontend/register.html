@@ -3,40 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ro'yxatdan o'tish — UniClub</title>
+    <meta name="theme-color" content="#4f46e5">
+    <title data-i18n="title.register">Ro'yxatdan o'tish — UniClub</title>
+    <script src="js/boot.js"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <div id="app-header"></div>
 
-    <div class="form-box fade-up">
-        <h1>Ro'yxatdan o'tish ✨</h1>
-        <form id="registerForm">
-            <label>Ism familiya</label>
-            <input type="text" id="name" placeholder="Ali Valiyev" required>
+    <main id="main" class="auth-page">
+        <div class="form-box fade-up">
+            <div class="form-head">
+                <span class="form-icon" aria-hidden="true">✨</span>
+                <h1 data-i18n="register.heading">Ro'yxatdan o'tish</h1>
+                <p data-i18n="register.sub">Bir daqiqada akkaunt oching</p>
+            </div>
+            <form id="registerForm" novalidate>
+                <div class="field">
+                    <label for="name" data-i18n="field.name">Ism familiya</label>
+                    <input type="text" id="name" placeholder="Ali Valiyev" data-i18n-placeholder="placeholder.name" autocomplete="name" required minlength="2" maxlength="60">
+                </div>
+                <div class="field">
+                    <label for="email" data-i18n="field.email">Email</label>
+                    <input type="email" id="email" placeholder="talaba@univ.uz" autocomplete="email" required maxlength="254">
+                </div>
+                <div class="field">
+                    <label for="password" data-i18n="field.password">Parol</label>
+                    <div class="password-field">
+                        <input type="password" id="password" placeholder="Kamida 6 ta belgi" data-i18n-placeholder="placeholder.newPassword" autocomplete="new-password" required minlength="6" maxlength="72">
+                        <button type="button" class="password-toggle" data-toggle-password aria-label="Parolni ko'rsatish" data-i18n-aria="password.show">👁️</button>
+                    </div>
+                </div>
 
-            <label>Email</label>
-            <input type="email" id="email" placeholder="talaba@univ.uz" required>
+                <fieldset class="field role-picker">
+                    <legend data-i18n="register.role">Kim sifatida?</legend>
+                    <label class="role-option">
+                        <input type="radio" name="role" value="talaba" checked>
+                        <span data-i18n="role.talaba">🎓 Talaba</span>
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="role" value="rahbar">
+                        <span data-i18n="role.rahbar">👨‍🏫 To'garak rahbari</span>
+                    </label>
+                </fieldset>
 
-            <label>Parol</label>
-            <input type="password" id="password" placeholder="Kamida 6 ta belgi" required minlength="6">
+                <div class="field hidden" id="rahbarCodeField">
+                    <label for="rahbarCode" data-i18n="register.code">Rahbar kodi</label>
+                    <input type="password" id="rahbarCode" placeholder="Ma'muriyatdan olingan kod" data-i18n-placeholder="register.codePlaceholder" autocomplete="off">
+                    <small class="hint-text" data-i18n="register.codeHint">Rahbar bo'lib ro'yxatdan o'tish uchun maxfiy kod kerak</small>
+                </div>
 
-            <label>Rol</label>
-            <select id="role">
-                <option value="talaba">🎓 Talaba</option>
-                <option value="rahbar">👨‍🏫 To'garak rahbari</option>
-            </select>
-
-            <button type="submit" class="btn" id="submitBtn">Ro'yxatdan o'tish</button>
-        </form>
-        <p class="form-footer">Akkauntingiz bormi? <a href="login.html">Kirish</a></p>
-    </div>
+                <button type="submit" class="btn btn-block" id="submitBtn" data-i18n="register.submit">Ro'yxatdan o'tish</button>
+            </form>
+            <p class="form-footer">
+                <span data-i18n="register.haveAccount">Akkauntingiz bormi?</span>
+                <a href="login.html" id="switchLink" data-i18n="register.toLogin">Kirish</a>
+            </p>
+        </div>
+    </main>
 
     <div id="app-footer"></div>
 
+    <script src="js/i18n.js"></script>
     <script src="js/api.js"></script>
     <script src="js/layout.js"></script>
-    <script src="js/register.js"></script>
+    <script src="js/auth.js"></script>
 </body>
 </html>

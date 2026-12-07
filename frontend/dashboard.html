@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Boshqaruv paneli — UniClub</title>
+    <meta name="theme-color" content="#4f46e5">
+    <title data-i18n="title.dashboard">Boshqaruv paneli — UniClub</title>
+    <script src="js/boot.js"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -12,113 +16,187 @@
 
     <section class="page-header">
         <div class="container">
-            <h1>Boshqaruv paneli</h1>
-            <p id="welcomeText">To'garaklar, tadbirlar va e'lonlarni boshqaring</p>
+            <h1 data-i18n="dash.title">Boshqaruv paneli</h1>
+            <p id="welcomeText"></p>
         </div>
     </section>
 
-    <main class="container">
+    <main id="main" class="container page-main">
         <!-- Statistika -->
         <div class="stats-grid dashboard-stats">
-            <div class="stat"><h2 id="statClubs">0</h2><p>To'garaklar</p></div>
-            <div class="stat"><h2 id="statEvents">0</h2><p>Tadbirlar</p></div>
-            <div class="stat"><h2 id="statUpcoming">0</h2><p>Yaqin 7 kundagi tadbirlar</p></div>
+            <div class="stat"><h2 id="statClubs">0</h2><p data-i18n="dash.statClubs">To'garaklarim</p></div>
+            <div class="stat"><h2 id="statMembers">0</h2><p data-i18n="dash.statMembers">Jami a'zolar</p></div>
+            <div class="stat"><h2 id="statUpcoming">0</h2><p data-i18n="dash.statUpcoming">Kelgusi tadbirlar</p></div>
+            <div class="stat"><h2 id="statAnnouncements">0</h2><p data-i18n="dash.statAnnouncements">E'lonlarim</p></div>
         </div>
 
         <!-- Bo'limlar -->
-        <div class="filters tabs">
-            <button class="filter-btn active" data-tab="clubPanel">🏛️ To'garak qo'shish</button>
-            <button class="filter-btn" data-tab="eventPanel">📅 Tadbir qo'shish</button>
-            <button class="filter-btn" data-tab="announcementPanel">📢 E'lon qo'shish</button>
+        <div class="tabs" role="tablist" aria-label="Bo'limlar" data-i18n-aria="dash.sections">
+            <button class="tab" role="tab" id="tab-clubs" aria-controls="panel-clubs" aria-selected="true" data-tab="clubs"><span aria-hidden="true">🏛️</span> <span data-i18n="dash.tabClubs">To'garaklar</span></button>
+            <button class="tab" role="tab" id="tab-events" aria-controls="panel-events" aria-selected="false" tabindex="-1" data-tab="events"><span aria-hidden="true">📅</span> <span data-i18n="dash.tabEvents">Tadbirlar</span></button>
+            <button class="tab" role="tab" id="tab-announcements" aria-controls="panel-announcements" aria-selected="false" tabindex="-1" data-tab="announcements"><span aria-hidden="true">📢</span> <span data-i18n="dash.tabAnnouncements">E'lonlar</span></button>
         </div>
 
-        <!-- To'garak qo'shish -->
-        <section class="panel" id="clubPanel">
-            <form id="clubForm" class="form-grid">
-                <div>
-                    <label>To'garak nomi</label>
-                    <input type="text" id="clubName" placeholder="Masalan: Dasturlash to'garagi" required>
+        <!-- To'garaklar -->
+        <section class="tab-panel" id="panel-clubs" role="tabpanel" aria-labelledby="tab-clubs">
+            <div class="dash-grid">
+                <div class="panel form-panel">
+                    <h2 class="panel-title" id="clubsFormTitle" data-i18n="dash.newClub">➕ Yangi to'garak</h2>
+                    <form id="clubsForm" class="form-grid" novalidate>
+                        <div class="field">
+                            <label for="clubName" data-i18n="field.clubName">To'garak nomi</label>
+                            <input type="text" id="clubName" placeholder="Masalan: Dasturlash to'garagi" data-i18n-placeholder="placeholder.clubName" required minlength="3" maxlength="100">
+                        </div>
+                        <div class="field">
+                            <label for="clubCategory" data-i18n="field.category">Kategoriya</label>
+                            <select id="clubCategory" required>
+                                <option value="IT" data-i18n="cat.IT">IT</option>
+                                <option value="Sport" data-i18n="cat.Sport">Sport</option>
+                                <option value="Til" data-i18n="cat.Til">Til</option>
+                                <option value="San'at" data-i18n="cat.San'at">San'at</option>
+                                <option value="Fan" data-i18n="cat.Fan">Fan</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="clubDescription" data-i18n="field.description">Tavsif</label>
+                            <textarea id="clubDescription" rows="4" maxlength="1000" placeholder="To'garak haqida qisqacha" data-i18n-placeholder="placeholder.clubDescription"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn" data-i18n="dash.addClub">➕ To'garak qo'shish</button>
+                            <button type="button" class="btn btn-ghost hidden" data-cancel data-i18n="common.cancel">Bekor qilish</button>
+                        </div>
+                    </form>
                 </div>
-                <div>
-                    <label>Kategoriya</label>
-                    <select id="clubCategory">
-                        <option value="IT">💻 IT</option>
-                        <option value="Sport">⚽ Sport</option>
-                        <option value="Til">🗣️ Til</option>
-                        <option value="San'at">🎨 San'at</option>
-                        <option value="Fan">🔬 Fan</option>
-                    </select>
+                <div class="panel">
+                    <h2 class="panel-title" data-i18n="dash.myClubs">🏛️ Mening to'garaklarim</h2>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="th.name">Nomi</th>
+                                    <th data-i18n="th.category">Kategoriya</th>
+                                    <th data-i18n="th.members">A'zolar</th>
+                                    <th class="th-actions" data-i18n="th.actions">Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clubsTable"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="full">
-                    <label>Tavsif</label>
-                    <textarea id="clubDescription" rows="3" placeholder="To'garak haqida qisqacha"></textarea>
-                </div>
-                <button type="submit" class="btn">➕ To'garak qo'shish</button>
-            </form>
+            </div>
         </section>
 
-        <!-- Tadbir qo'shish -->
-        <section class="panel hidden" id="eventPanel">
-            <form id="eventForm" class="form-grid">
-                <div>
-                    <label>Tadbir nomi</label>
-                    <input type="text" id="eventTitle" placeholder="Masalan: Hackathon" required>
+        <!-- Tadbirlar -->
+        <section class="tab-panel hidden" id="panel-events" role="tabpanel" aria-labelledby="tab-events">
+            <div class="dash-grid">
+                <div class="panel form-panel">
+                    <h2 class="panel-title" id="eventsFormTitle" data-i18n="dash.newEvent">➕ Yangi tadbir</h2>
+                    <form id="eventsForm" class="form-grid" novalidate>
+                        <div class="field">
+                            <label for="eventTitle" data-i18n="field.eventTitle">Tadbir nomi</label>
+                            <input type="text" id="eventTitle" placeholder="Masalan: Hackathon" data-i18n-placeholder="placeholder.eventTitle" required minlength="3" maxlength="150">
+                        </div>
+                        <div class="field">
+                            <label for="eventClub" data-i18n="field.club">To'garak</label>
+                            <select id="eventClub" required></select>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="eventDate" data-i18n="field.date">Sana va vaqt</label>
+                                <input type="datetime-local" id="eventDate" required>
+                            </div>
+                            <div class="field">
+                                <label for="eventCapacity" data-i18n="field.capacity">Joylar soni</label>
+                                <input type="number" id="eventCapacity" min="1" max="100000" step="1" inputmode="numeric" placeholder="Bo'sh — cheklanmagan" data-i18n-placeholder="placeholder.capacity">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="eventLocation" data-i18n="field.location">Joy</label>
+                            <input type="text" id="eventLocation" placeholder="Masalan: A-blok, 205-xona" data-i18n-placeholder="placeholder.location" required maxlength="200">
+                        </div>
+                        <div class="field">
+                            <label for="eventDescription" data-i18n="field.description">Tavsif</label>
+                            <textarea id="eventDescription" rows="3" maxlength="2000" placeholder="Tadbir haqida qisqacha" data-i18n-placeholder="placeholder.eventDescription"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn" data-i18n="dash.addEvent">➕ Tadbir qo'shish</button>
+                            <button type="button" class="btn btn-ghost hidden" data-cancel data-i18n="common.cancel">Bekor qilish</button>
+                        </div>
+                    </form>
                 </div>
-                <div>
-                    <label>To'garak</label>
-                    <select id="eventClub" required></select>
+                <div class="panel">
+                    <h2 class="panel-title" data-i18n="dash.myEvents">📅 Tadbirlarim</h2>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="th.name">Nomi</th>
+                                    <th data-i18n="th.date">Sana</th>
+                                    <th data-i18n="th.club">To'garak</th>
+                                    <th data-i18n="th.participants">Ishtirokchilar</th>
+                                    <th class="th-actions" data-i18n="th.actions">Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eventsTable"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <div>
-                    <label>Sana va vaqt</label>
-                    <input type="datetime-local" id="eventDate" required>
-                </div>
-                <div>
-                    <label>Joy</label>
-                    <input type="text" id="eventLocation" placeholder="Masalan: A-blok" required>
-                </div>
-                <div class="full">
-                    <label>Tavsif</label>
-                    <textarea id="eventDescription" rows="3" placeholder="Tadbir haqida qisqacha"></textarea>
-                </div>
-                <button type="submit" class="btn">➕ Tadbir qo'shish</button>
-            </form>
+            </div>
         </section>
 
-        <!-- E'lon qo'shish -->
-        <section class="panel hidden" id="announcementPanel">
-            <form id="announcementForm" class="form-grid">
-                <div class="full">
-                    <label>Sarlavha</label>
-                    <input type="text" id="announcementTitle" placeholder="Masalan: Mashg'ulot vaqti o'zgardi" required>
+        <!-- E'lonlar -->
+        <section class="tab-panel hidden" id="panel-announcements" role="tabpanel" aria-labelledby="tab-announcements">
+            <div class="dash-grid">
+                <div class="panel form-panel">
+                    <h2 class="panel-title" id="announcementsFormTitle" data-i18n="dash.newAnnouncement">➕ Yangi e'lon</h2>
+                    <form id="announcementsForm" class="form-grid" novalidate>
+                        <div class="field">
+                            <label for="annTitle" data-i18n="field.annTitle">Sarlavha</label>
+                            <input type="text" id="annTitle" placeholder="Masalan: Mashg'ulot vaqti o'zgardi" data-i18n-placeholder="placeholder.annTitle" required minlength="3" maxlength="150">
+                        </div>
+                        <div class="field">
+                            <label for="annClub" data-i18n="field.annClub">To'garak (ixtiyoriy)</label>
+                            <select id="annClub"></select>
+                        </div>
+                        <div class="field">
+                            <label for="annText" data-i18n="field.annText">Matn</label>
+                            <textarea id="annText" rows="5" maxlength="3000" placeholder="E'lon matni" data-i18n-placeholder="placeholder.annText" required></textarea>
+                        </div>
+                        <label class="checkbox">
+                            <input type="checkbox" id="annImportant">
+                            <span data-i18n="field.important">🔥 Muhim e'lon</span>
+                        </label>
+                        <div class="form-actions">
+                            <button type="submit" class="btn" data-i18n="dash.addAnnouncement">📢 E'lon joylash</button>
+                            <button type="button" class="btn btn-ghost hidden" data-cancel data-i18n="common.cancel">Bekor qilish</button>
+                        </div>
+                    </form>
                 </div>
-                <div class="full">
-                    <label>Matn</label>
-                    <textarea id="announcementText" rows="4" placeholder="E'lon matni" required></textarea>
+                <div class="panel">
+                    <h2 class="panel-title" data-i18n="dash.myAnnouncements">📢 E'lonlarim</h2>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="th.title">Sarlavha</th>
+                                    <th data-i18n="th.club">To'garak</th>
+                                    <th data-i18n="th.date">Sana</th>
+                                    <th class="th-actions" data-i18n="th.actions">Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="announcementsTable"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <label class="checkbox">
-                    <input type="checkbox" id="announcementImportant"> 🔥 Muhim e'lon
-                </label>
-                <button type="submit" class="btn">📢 E'lon joylash</button>
-            </form>
-        </section>
-
-        <!-- To'garaklar ro'yxati -->
-        <section class="panel">
-            <h2 class="panel-title">🏛️ Barcha to'garaklar</h2>
-            <div class="table-wrapper">
-                <table class="data-table">
-                    <thead>
-                        <tr><th>Nomi</th><th>Kategoriya</th><th>Amallar</th></tr>
-                    </thead>
-                    <tbody id="clubTable"></tbody>
-                </table>
             </div>
         </section>
     </main>
 
     <div id="app-footer"></div>
 
+    <script src="js/i18n.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/layout.js"></script>
     <script src="js/dashboard.js"></script>
 </body>

@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tadbirlar — UniClub</title>
+    <meta name="description" content="Universitet to'garaklari, tadbirlar kalendari va e'lonlar bitta platformada" data-i18n-content="meta.description">
+    <meta name="theme-color" content="#4f46e5">
+    <title data-i18n="title.events">Tadbirlar — UniClub</title>
+    <script src="js/boot.js"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -12,37 +17,55 @@
 
     <section class="page-header">
         <div class="container">
-            <h1>Tadbirlar</h1>
-            <p>Yaqinlashayotgan tadbirlarga ro'yxatdan o'ting</p>
+            <h1 data-i18n="events.title">Tadbirlar</h1>
+            <p data-i18n="events.subtitle">Yaqinlashayotgan tadbirlarga ro'yxatdan o'ting</p>
         </div>
     </section>
 
-    <main class="container">
+    <main id="main" class="container page-main">
         <div class="toolbar">
-            <div class="filters">
-                <button class="filter-btn active" data-view="list">📋 Ro'yxat</button>
-                <button class="filter-btn" data-view="calendar">📅 Kalendar</button>
+            <div class="segmented" role="group" aria-label="Ko'rinish" data-i18n-aria="events.viewGroup">
+                <button class="seg-btn active" data-view="list" aria-pressed="true" data-i18n="events.list">📋 Ro'yxat</button>
+                <button class="seg-btn" data-view="calendar" aria-pressed="false" data-i18n="events.calendar">📅 Kalendar</button>
             </div>
+            <label class="search">
+                <span class="sr-only" data-i18n="events.searchLabel">Tadbir qidirish</span>
+                <input type="search" id="search" placeholder="Tadbir, to'garak yoki joy..." data-i18n-placeholder="events.searchPlaceholder" autocomplete="off">
+            </label>
         </div>
 
         <!-- Ro'yxat ko'rinishi -->
-        <div id="eventList"></div>
+        <div id="listView">
+            <div class="filters filters-row" role="group" aria-label="Saralash" data-i18n-aria="events.filterGroup">
+                <button class="filter-btn active" data-filter="upcoming" aria-pressed="true" data-i18n="events.upcoming">⏳ Kelgusi</button>
+                <button class="filter-btn hidden" data-filter="mine" aria-pressed="false" id="mineFilter" data-i18n="events.mine">✅ Men yozilganlar</button>
+                <button class="filter-btn" data-filter="past" aria-pressed="false" data-i18n="events.past">🕘 O'tganlar</button>
+            </div>
+            <p class="result-count" id="eventCount" aria-live="polite"></p>
+            <div class="grid grid-events" id="eventList"></div>
+        </div>
 
         <!-- Kalendar ko'rinishi -->
         <div id="calendarView" class="hidden">
             <div class="calendar-header">
-                <button class="btn btn-outline btn-sm" id="prevMonth">← Oldingi</button>
-                <h2 id="monthTitle"></h2>
-                <button class="btn btn-outline btn-sm" id="nextMonth">Keyingi →</button>
+                <button class="icon-btn" id="prevMonth" aria-label="Oldingi oy" data-i18n-aria="cal.prev">←</button>
+                <h2 id="monthTitle" aria-live="polite"></h2>
+                <button class="icon-btn" id="nextMonth" aria-label="Keyingi oy" data-i18n-aria="cal.next">→</button>
+                <button class="btn btn-outline btn-sm" id="todayBtn" data-i18n="cal.today">Bugun</button>
             </div>
-            <div class="calendar-grid" id="calendarGrid"></div>
+            <div class="calendar">
+                <div class="calendar-weekdays" id="weekdays" aria-hidden="true"></div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
             <div id="dayEvents"></div>
         </div>
     </main>
 
     <div id="app-footer"></div>
 
+    <script src="js/i18n.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/layout.js"></script>
     <script src="js/events.js"></script>
 </body>
