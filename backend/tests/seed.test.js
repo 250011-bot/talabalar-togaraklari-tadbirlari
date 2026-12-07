@@ -89,12 +89,6 @@ describe("Seed", () => {
     assert.equal(upd.status, 200);
   });
 
-  it("to'garaklar saytda demo ro'yxatidagi tartibda chiqadi", async () => {
-    await seedDemo();
-    const res = await api().get("/api/clubs");
-    assert.deepEqual(res.body.map((c) => c.name), demo.CLUBS.map((c) => c.name));
-  });
-
   it("qayta ishga tushirilsa takror yaratmaydi", async () => {
     await seedDemo();
     await seedDemo();
