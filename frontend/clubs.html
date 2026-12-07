@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>To'garaklar — UniClub</title>
+    <meta name="description" content="Universitet to'garaklari, tadbirlar kalendari va e'lonlar bitta platformada" data-i18n-content="meta.description">
+    <meta name="theme-color" content="#4f46e5">
+    <title data-i18n="title.clubs">To'garaklar — UniClub</title>
+    <script src="js/boot.js"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -12,30 +17,37 @@
 
     <section class="page-header">
         <div class="container">
-            <h1>To'garaklar</h1>
-            <p>Qiziqishingizga mos to'garakni toping va a'zo bo'ling</p>
+            <h1 data-i18n="clubs.title">To'garaklar</h1>
+            <p data-i18n="clubs.subtitle">Qiziqishingizga mos to'garakni toping va a'zo bo'ling</p>
         </div>
     </section>
 
-    <main class="container">
+    <main id="main" class="container page-main">
         <div class="toolbar">
-            <input type="text" id="search" class="search-input" placeholder="🔍 To'garak nomini qidiring...">
-            <div class="filters">
-                <button class="filter-btn active" data-category="all">Barchasi</button>
-                <button class="filter-btn" data-category="IT">💻 IT</button>
-                <button class="filter-btn" data-category="Sport">⚽ Sport</button>
-                <button class="filter-btn" data-category="Til">🗣️ Til</button>
-                <button class="filter-btn" data-category="San'at">🎨 San'at</button>
-                <button class="filter-btn" data-category="Fan">🔬 Fan</button>
+            <label class="search">
+                <span class="sr-only" data-i18n="clubs.searchLabel">To'garak qidirish</span>
+                <input type="search" id="search" placeholder="To'garak nomi yoki tavsifi..." data-i18n-placeholder="clubs.searchPlaceholder" autocomplete="off">
+            </label>
+            <div class="filters" role="group" aria-label="Kategoriya" data-i18n-aria="filter.category">
+                <button class="filter-btn active" data-category="all" aria-pressed="true" data-i18n="filter.all">Barchasi</button>
+                <button class="filter-btn" data-category="IT" aria-pressed="false">💻 <span data-i18n="cat.IT">IT</span></button>
+                <button class="filter-btn" data-category="Sport" aria-pressed="false">⚽ <span data-i18n="cat.Sport">Sport</span></button>
+                <button class="filter-btn" data-category="Til" aria-pressed="false">🗣️ <span data-i18n="cat.Til">Til</span></button>
+                <button class="filter-btn" data-category="San'at" aria-pressed="false">🎨 <span data-i18n="cat.San'at">San'at</span></button>
+                <button class="filter-btn" data-category="Fan" aria-pressed="false">🔬 <span data-i18n="cat.Fan">Fan</span></button>
+                <button class="filter-btn hidden" data-category="mine" aria-pressed="false" id="mineFilter" data-i18n="filter.mine">⭐ Mening</button>
             </div>
         </div>
 
-        <div id="clubList"></div>
+        <p class="result-count" id="clubCount" aria-live="polite"></p>
+        <div class="grid" id="clubList"></div>
     </main>
 
     <div id="app-footer"></div>
 
+    <script src="js/i18n.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/layout.js"></script>
     <script src="js/clubs.js"></script>
 </body>

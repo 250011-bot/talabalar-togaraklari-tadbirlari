@@ -1,107 +1,116 @@
 // ===== To'garaklar sahifasi =====
-const CATEGORY_ICONS = { IT: "💻", Sport: "⚽", Til: "🗣️", "San'at": "🎨", Fan: "🔬" };
-
-// Har bir kategoriya uchun rang klassi
-const CATEGORY_STYLES = { IT: "it", Sport: "sport", Til: "til", "San'at": "art", Fan: "science" };
-
-// Server ishlamasa ko'rsatiladigan demo ma'lumotlar
-const DEMO_CLUBS = [
-    { _id: "d1", name: "Dasturlash to'garagi", description: "Web va mobil ilovalar yaratishni noldan o'rganamiz", category: "IT" },
-    { _id: "d2", name: "Robototexnika", description: "Arduino yordamida aqlli robotlar yasaymiz", category: "IT" },
-    { _id: "d3", name: "Kiberxavfsizlik klubi", description: "Tarmoq xavfsizligi va CTF musobaqalariga tayyorgarlik", category: "IT" },
-    { _id: "d4", name: "Shaxmat to'garagi", description: "Har payshanba soat 15:00 da mashg'ulot", category: "Sport" },
-    { _id: "d5", name: "Futbol jamoasi", description: "Universitet chempionatiga tayyorgarlik", category: "Sport" },
-    { _id: "d6", name: "Stol tennisi", description: "Boshlovchilar va tajribalilar uchun guruhlar", category: "Sport" },
-    { _id: "d7", name: "Ingliz tili klubi", description: "Speaking va debatlar orqali tilni rivojlantiramiz", category: "Til" },
-    { _id: "d8", name: "Koreys tili to'garagi", description: "Hangul alifbosidan TOPIK imtihonigacha", category: "Til" },
-    { _id: "d9", name: "Rassomlik studiyasi", description: "Akvarel, grafika va raqamli rasm chizish", category: "San'at" },
-    { _id: "d10", name: "Teatr studiyasi", description: "Sahna nutqi, aktyorlik mahorati va spektakllar", category: "San'at" },
-    { _id: "d11", name: "Yosh fiziklar klubi", description: "Qiziqarli tajribalar va olimpiadalarga tayyorgarlik", category: "Fan" },
-    { _id: "d12", name: "Ekologiya klubi", description: "Daraxt ekish aksiyalari va tabiatni asrash loyihalari", category: "Fan" }
-];
-
 const clubList = document.getElementById("clubList");
+const clubCount = document.getElementById("clubCount");
 const searchInput = document.getElementById("search");
-const filterButtons = document.querySelectorAll(".filter-btn");
+const filterButtons = document.querySelectorAll("[data-category]");
 
-let clubs = [];
-let currentCategory = "all";
+// Bosh sahifadan ?category=IT, profildan ?category=mine bilan kelish mumkin
+const requested = new URLSearchParams(location.search).get("category");
+const allowed = [...Object.keys(CATEGORIES), ...(getUser() ? ["mine"] : [])];
+const state = {
+    clubs: [],
+    category: allowed.includes(requested) ? requested : "all",
+    search: "",
+};
 
-// --- Yuklanish holati (skeleton) ---
-function showSkeleton() {
-    clubList.innerHTML = '<div class="card skeleton"></div>'.repeat(6);
+// "Mening to'garaklarim" filtri faqat tizimga kirganlarga
+if (getUser()) document.getElementById("mineFilter").classList.remove("hidden");
+
+function matches(club) {
+    const q = state.search.trim().toLowerCase();
+    const byCategory =
+        state.category === "all" ||
+        (state.category === "mine" ? club.isMember || club.isLeader : club.category === state.category);
+    const byText = !q || club.name.toLowerCase().includes(q) || (club.description || "").toLowerCase().includes(q);
+    return byCategory && byText;
 }
 
-// --- To'garaklarni chiqarish ---
-function showClubs(list) {
-    if (list.length === 0) {
-        clubList.innerHTML = '<p class="empty">Hech narsa topilmadi 😕</p>';
-        return;
+function render() {
+    const list = state.clubs.filter(matches);
+    clubCount.textContent = state.clubs.length ? t("clubs.found", { n: list.length }) : "";
+
+    if (list.length) {
+        clubList.innerHTML = list.map(clubCard).join("");
+    } else if (!state.clubs.length) {
+        clubList.innerHTML = emptyState(t("clubs.empty"), "🏛️");
+    } else if (state.category === "mine" && !state.search.trim()) {
+        clubList.innerHTML = emptyState(t("clubs.emptyMine"), "⭐");
+    } else {
+        clubList.innerHTML = emptyState(t("common.notFound"), "🔍");
     }
-
-    clubList.innerHTML = list.map((club, index) => `
-        <div class="card fade-up cat-${CATEGORY_STYLES[club.category] || "default"}" style="animation-delay: ${index * 0.05}s">
-            <div class="card-top">
-                <div class="card-icon">${CATEGORY_ICONS[club.category] || "🏛️"}</div>
-                <span class="tag">${club.category || "Umumiy"}</span>
-            </div>
-            <h3>${club.name}</h3>
-            <p>${club.description || "Tavsif qo'shilmagan"}</p>
-            <div class="card-footer">
-                <span>✨ A'zolik ochiq</span>
-                <button class="btn btn-sm" onclick="joinClub(this)">A'zo bo'lish</button>
-            </div>
-        </div>
-    `).join("");
 }
 
-// --- Qidiruv va filtr ---
-function applyFilters() {
-    const text = searchInput.value.toLowerCase();
-
-    const filtered = clubs.filter((club) => {
-        const matchCategory = currentCategory === "all" || club.category === currentCategory;
-        const matchText = club.name.toLowerCase().includes(text);
-        return matchCategory && matchText;
+function setCategory(category) {
+    state.category = category;
+    filterButtons.forEach((b) => {
+        const active = b.dataset.category === category;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", active);
     });
-
-    showClubs(filtered);
 }
 
-searchInput.addEventListener("input", applyFilters);
-
-filterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-        filterButtons.forEach((b) => b.classList.remove("active"));
-        button.classList.add("active");
-        currentCategory = button.dataset.category;
-        applyFilters();
-    });
-});
-
-// --- A'zo bo'lish (faqat tizimga kirganlar uchun) ---
-function joinClub(button) {
-    if (!getUser()) {
-        showToast("A'zo bo'lish uchun avval tizimga kiring", "error");
-        setTimeout(() => (window.location.href = "login.html"), 1200);
-        return;
-    }
-    button.textContent = "✅ A'zosiz";
-    button.disabled = true;
-    showToast("To'garakka a'zo bo'ldingiz! 🎉");
-}
-
-// --- Backenddan yuklash ---
 async function loadClubs() {
-    showSkeleton();
+    clubCount.textContent = "";
+    clubList.innerHTML = skeletonCards(6);
     try {
-        const data = await apiRequest("/clubs");
-        clubs = Array.isArray(data) ? data : data.clubs || data.data || [];
+        state.clubs = toArray(await apiRequest("/clubs"));
+        render();
     } catch (error) {
-        clubs = DEMO_CLUBS;
-        showToast("Server bilan aloqa yo'q — demo ma'lumotlar ko'rsatilmoqda", "error");
+        clubList.innerHTML = errorState(error.message);
     }
-    applyFilters();
 }
 
+// --- To'garak haqida batafsil: tavsif va yaqin tadbirlari ---
+async function showDetails(id) {
+    const club = state.clubs.find((c) => c._id === id);
+    if (!club) return;
+    const cat = categoryOf(club.category);
+
+    const body = openDialog(`${cat.icon} ${club.name}`, `
+        <div class="detail-tags cat-${cat.cls}">
+            <span class="tag">${esc(categoryLabel(club.category))}</span>
+            <span class="pill">${t("club.members", { n: club.membersCount || 0 })}</span>
+            ${club.leader ? `<span class="pill">${esc(t("club.leader", { name: club.leader.name }))}</span>` : ""}
+        </div>
+        <p class="pre-line">${esc(club.description || t("club.noDescription"))}</p>
+        <h3 class="dialog-subtitle">${t("club.upcoming")}</h3>
+        <div id="clubEvents">${loadingSpinner()}</div>`);
+
+    const box = body.querySelector("#clubEvents");
+    try {
+        const events = toArray(await apiRequest(`/events?club=${encodeURIComponent(id)}&upcoming=true&limit=5`));
+        box.innerHTML = events.length
+            ? `<ul class="mini-list">${events.map((e) => `
+                  <li><div><strong>${esc(e.title)}</strong><span>🗓️ ${formatDate(e.date)} · 📍 ${esc(e.location)}</span></div></li>`).join("")}
+               </ul>
+               <a href="events.html" class="link-arrow">${t("club.toEvents")}</a>`
+            : `<p class="muted">${t("club.noUpcoming")}</p>`;
+    } catch (error) {
+        box.innerHTML = `<p class="muted">${esc(error.message)}</p>`;
+    }
+}
+
+// --- Hodisalar ---
+searchInput.addEventListener("input", debounce(() => {
+    state.search = searchInput.value;
+    render();
+}, 200));
+
+filterButtons.forEach((button) =>
+    button.addEventListener("click", () => {
+        setCategory(button.dataset.category);
+        render();
+    })
+);
+
+clubList.addEventListener("click", (e) =>
+    handleCardAction(e, {
+        onClub: (club) => { replaceById(state.clubs, club); render(); },
+        onDetails: showDetails,
+        onRetry: loadClubs,
+        onStale: loadClubs,
+    })
+);
+
+setCategory(state.category);
 loadClubs();

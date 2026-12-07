@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <title data-i18n="title.profile">Profil — UniClub</title>
+    <script src="js/boot.js"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app-header"></div>
+
+    <section class="page-header">
+        <div class="container">
+            <h1 data-i18n="profile.title">Mening profilim</h1>
+            <p data-i18n="profile.subtitle">Shaxsiy ma'lumotlar, to'garaklar va tadbirlar</p>
+        </div>
+    </section>
+
+    <main id="main" class="container page-main">
+        <div class="profile-grid">
+            <!-- Chap ustun: ma'lumotlar va sozlamalar -->
+            <div class="profile-side">
+                <div class="panel profile-card">
+                    <span class="avatar avatar-lg" id="profileAvatar" aria-hidden="true"></span>
+                    <h2 id="profileName"></h2>
+                    <p class="muted" id="profileEmail"></p>
+                    <span class="pill" id="profileRole"></span>
+                    <a href="dashboard.html" class="btn btn-soft btn-block hidden" id="dashboardLink" data-i18n="profile.toDashboard">⚙️ Boshqaruv paneli</a>
+                </div>
+
+                <div class="panel">
+                    <h2 class="panel-title" data-i18n="profile.nameTitle">✏️ Ismni o'zgartirish</h2>
+                    <form id="nameForm" class="form-grid" novalidate>
+                        <div class="field">
+                            <label for="newName" data-i18n="field.name">Ism familiya</label>
+                            <input type="text" id="newName" autocomplete="name" required minlength="2" maxlength="60">
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn" data-i18n="common.save">💾 Saqlash</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <h2 class="panel-title" data-i18n="profile.passwordTitle">🔒 Parolni o'zgartirish</h2>
+                    <form id="passwordForm" class="form-grid" novalidate>
+                        <div class="field">
+                            <label for="currentPassword" data-i18n="field.currentPassword">Joriy parol</label>
+                            <div class="password-field">
+                                <input type="password" id="currentPassword" autocomplete="current-password" required>
+                                <button type="button" class="password-toggle" data-toggle-password aria-label="Parolni ko'rsatish" data-i18n-aria="password.show">👁️</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="newPassword" data-i18n="field.newPassword">Yangi parol</label>
+                            <div class="password-field">
+                                <input type="password" id="newPassword" autocomplete="new-password" required minlength="6" maxlength="72"
+                                       placeholder="Kamida 6 ta belgi" data-i18n-placeholder="placeholder.newPassword">
+                                <button type="button" class="password-toggle" data-toggle-password aria-label="Parolni ko'rsatish" data-i18n-aria="password.show">👁️</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="confirmPassword" data-i18n="field.confirmPassword">Yangi parolni takrorlang</label>
+                            <input type="password" id="confirmPassword" autocomplete="new-password" required minlength="6" maxlength="72">
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn" data-i18n="profile.changePassword">Parolni yangilash</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- O'ng ustun: to'garaklar va tadbirlar -->
+            <div class="profile-main">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title" data-i18n="profile.myClubs">🏛️ Mening to'garaklarim</h2>
+                        <a href="clubs.html?category=mine" class="link-arrow" data-i18n="profile.all">Hammasi →</a>
+                    </div>
+                    <div id="myClubs"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title" data-i18n="profile.myEvents">🎟️ Men yozilgan tadbirlar</h2>
+                        <a href="events.html" class="link-arrow" data-i18n="profile.all">Hammasi →</a>
+                    </div>
+                    <div id="myEvents"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+</html>
