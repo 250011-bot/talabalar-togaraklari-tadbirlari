@@ -64,14 +64,22 @@ describe("Umumiy", () => {
   });
 
   it("CORS: Live Server va CLIENT_URL ga ruxsat, begona saytga yo'q", async () => {
-    const allowed = ["http://127.0.0.1:5500", "http://localhost:5500", "https://uniclub.example.uz"];
+    const allowed = [
+      "http://127.0.0.1:5500",
+      "http://localhost:5500",
+      "https://uniclub.example.uz",
+      "http://172.20.10.2:5500", // telefon hotspot orqali
+      "http://192.168.1.5:5500", // Wi-Fi tarmoq
+    ];
     for (const origin of allowed) {
       const res = await api().get("/api/clubs").set("Origin", origin);
       assert.equal(res.headers["access-control-allow-origin"], origin, origin);
     }
 
-    const evil = await api().get("/api/clubs").set("Origin", "https://yomon-sayt.com");
-    assert.equal(evil.headers["access-control-allow-origin"], undefined);
+    for (const origin of ["https://yomon-sayt.com", "http://8.8.8.8:5500", "http://172.32.0.1:5500"]) {
+      const res = await api().get("/api/clubs").set("Origin", origin);
+      assert.equal(res.headers["access-control-allow-origin"], undefined, origin);
+    }
 
     // Brauzerdan oldindan yuboriladigan OPTIONS (preflight) so'rovi
     const preflight = await api()
