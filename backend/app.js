@@ -18,13 +18,12 @@ if (config.trustProxy) app.set("trust proxy", config.trustProxy);
 // shuning uchun resurslarni boshqa originlarga berishga ruxsat beramiz
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 
-// CORS: brauzer faqat ruxsat berilgan saytlardan API ga so'rov yubora oladi.
-// Origin bo'lmasa (Postman, curl, REST Client) — ruxsat beriladi.
+// CORS: brauzer faqat ruxsat berilgan saytlardan API ga so'rov yubora oladi
+// (qoidalar config/index.js dagi isAllowedOrigin da)
 app.use(
   cors({
     origin(origin, callback) {
-      const allowed = !origin || config.clientUrls.includes(origin);
-      callback(null, allowed);
+      callback(null, config.isAllowedOrigin(origin));
     },
   })
 );

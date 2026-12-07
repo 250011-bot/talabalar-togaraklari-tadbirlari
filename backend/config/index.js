@@ -13,6 +13,11 @@ function readClientUrls() {
   return [...DEFAULT_CLIENT_URLS, ...extra];
 }
 
+// Lokal tarmoq manzillari: telefonni Wi-Fi yoki hotspot orqali ulab sinash uchun
+// (masalan http://192.168.1.5:5500, http://172.20.10.2:5500, http://10.0.0.7:5500)
+const LOCAL_NETWORK_ORIGIN =
+  /^http:\/\/(10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2})(:\d+)?$/;
+
 const config = {
   env: process.env.NODE_ENV || "development",
   port: Number(process.env.PORT) || 5000,
@@ -25,6 +30,13 @@ const config = {
   // Render kabi hostinglarda server proksi ortida turadi: TRUST_PROXY=1
   trustProxy: Number(process.env.TRUST_PROXY) || 0,
 };
+
+// Brauzer so'roviga ruxsat bormi. Origin bo'lmasa (Postman, curl) — ruxsat.
+// Lokal tarmoqdan kelgan so'rovlarga faqat production bo'lmaganda ruxsat beriladi.
+config.isAllowedOrigin = (origin) =>
+  !origin ||
+  config.clientUrls.includes(origin) ||
+  (config.env !== "production" && LOCAL_NETWORK_ORIGIN.test(origin));
 
 // Server ishga tushishidan oldin majburiy sozlamalarni tekshiradi
 config.validate = () => {
