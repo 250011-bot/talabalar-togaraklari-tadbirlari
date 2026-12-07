@@ -37,10 +37,12 @@ async function seedDemo() {
   }
   const leader = users.rahbar;
 
-  // 2. To'garaklar (hammasining rahbari — demo rahbar)
+  // 2. To'garaklar (hammasining rahbari — demo rahbar).
+  // Saytda eng yangi to'garak birinchi chiqadi, shuning uchun teskari tartibda yaratiladi:
+  // ro'yxatdagi birinchi to'garak saytda ham birinchi ko'rinadi.
   const clubs = {};
   const skipped = [];
-  for (const c of demo.CLUBS) {
+  for (const c of [...demo.CLUBS].reverse()) {
     try {
       clubs[c.name] = await upsert(
         Club,
@@ -50,7 +52,7 @@ async function seedDemo() {
     } catch (err) {
       // Shu nomli to'garakni boshqa rahbar yaratgan — unga tegmaymiz
       if (err.code === 11000) {
-        skipped.push(c.name);
+        skipped.unshift(c.name); // ro'yxatdagi tartibda qolsin
         continue;
       }
       throw err;
